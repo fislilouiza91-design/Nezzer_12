@@ -1,0 +1,8 @@
+Nezzer display update
+
+- The NezzerActivity main screen now rearranges into a two-column layout in landscape and returns to the original stacked layout in portrait.
+- Product results use three columns in landscape and two in portrait; product images become shorter in landscape.
+- The Nezzer theme follows the Android system day/night setting through values-night resources. No in-app appearance toggle was added.
+- The Nezzer activity handles orientation changes without recreating the activity, preserving its existing WebView and current page while rotating.
+
+Validation note: XML resources were parsed and checked for referenced colors. A Gradle build could not be completed in this environment because the Gradle wrapper distribution was not cached and network access to its configured mirror was unavailable.
