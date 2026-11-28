@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE application SYSTEM "assets/vision_config.dtd">
+
+<application
+    nameKey="@string/app_name"
+    schemaVersion="1.0">
+    <!--<vendorProfile-->
+        <!--nameKey="@string/vendor_name_key"-->
+        <!--targetApp="BIXBY_VISION"-->
+        <!--targetBindingType="LINK">-->
+        <!--<uiProfile-->
+            <!--linkActivityImpl="com.aliexpress.module.imagesearch.ImageSearchProductActivity"-->
+            <!--simpleIconResPath="@mipmap/ic_launcher"-->
+            <!--tncUrl="http://m.aliexpress.com">-->
+            <!--<greetingProfile-->
+                <!--categoryKey="@string/link_binding_category"-->
+                <!--descriptionContentKey="@string/link_binding_description_content"-->
+                <!--descriptionHeaderKey="@string/link_binding_description_header"-->
+                <!--greetingImageKey="@drawable/ic_1111"-->
+                <!--/>-->
+        <!--</uiProfile>-->
+    <!--</vendorProfile>-->
+
+    <vendorProfile
+        nameKey="@string/vendor_name_key"
+        targetApp="BIXBY_VISION"
+        targetBindingType="PARTIAL"
+        targetModeType="SHOPPING">
+        <uiProfile
+            remoteActivityImpl="com.aliexpress.module.imagesearch.irp.IrpActivity"
+            simpleIconResPath="@mipmap/ic_launcher_bixby"
+            uiTemplateId="2"/>
+    </vendorProfile>
+</application>
+

@@ -1,0 +1,1242 @@
+{
+  "degraded": false,
+  "hasNextPage": false,
+  "spmb": "2209",
+  "tiles": [
+    {
+      "items": [
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        },
+        {
+          "fields": [
+            {
+              "index": 0,
+              "style": {},
+              "type": "text"
+            }
+          ],
+          "styles": {
+            "card": "true",
+            "background-color": "#ffff00"
+          },
+          "templateId": "ae.tile.common.text",
+          "type": "floorV2"
+        }
+      ],
+      "styles": {
+        "aspect-ratio": "2.5",
+        "border-radius": "8",
+        "margin": "8 12 12 12"
+      },
+      "templateId": "BANNERV2",
+      "type": "floorV1"
+    },
+    {
+      "style": {},
+      "templateId": "ae.section.common.container",
+      "type": "section"
+    },
+    {
+      "style": {
+        "column-count": "5",
+        "column-gap": "2",
+        "margin": "0 12 8 12"
+      },
+      "templateId": "ae.section.common.grid",
+      "tiles": [
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {},
+                  "type": "image"
+                }
+              ],
+              "style": {
+                "aspect-ratio": "1",
+                "margin": "0 12 8 12",
+                "background-color": "#C9D0D3",
+                "border-radius": "22"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            },
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {
+                    "color": "#ff000000",
+                    "font-size": "10",
+                    "max-lines": "2",
+                    "text-align": "center"
+                  },
+                  "type": "text"
+                }
+              ],
+              "style": {
+                "background-color": "#DDDDDD",
+                "border-radius": "6",
+                "width": "50",
+                "align-type": "center"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {},
+                  "type": "image"
+                }
+              ],
+              "style": {
+                "aspect-ratio": "1",
+                "margin": "0 12 8 12",
+                "background-color": "#C9D0D3",
+                "border-radius": "22"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            },
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {
+                    "color": "#ff000000",
+                    "font-size": "10",
+                    "max-lines": "2",
+                    "text-align": "center"
+                  },
+                  "type": "text"
+                }
+              ],
+              "style": {
+                "background-color": "#DDDDDD",
+                "border-radius": "6",
+                "width": "50",
+                "align-type": "center"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {},
+                  "type": "image"
+                }
+              ],
+              "style": {
+                "aspect-ratio": "1",
+                "margin": "0 12 8 12",
+                "background-color": "#C9D0D3",
+                "border-radius": "22"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            },
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {
+                    "color": "#ff000000",
+                    "font-size": "10",
+                    "max-lines": "2",
+                    "text-align": "center"
+                  },
+                  "type": "text"
+                }
+              ],
+              "style": {
+                "background-color": "#DDDDDD",
+                "border-radius": "6",
+                "width": "50",
+                "align-type": "center"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {},
+                  "type": "image"
+                }
+              ],
+              "style": {
+                "aspect-ratio": "1",
+                "margin": "0 12 8 12",
+                "background-color": "#C9D0D3",
+                "border-radius": "22"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            },
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {
+                    "color": "#ff000000",
+                    "font-size": "10",
+                    "max-lines": "2",
+                    "text-align": "center"
+                  },
+                  "type": "text"
+                }
+              ],
+              "style": {
+                "background-color": "#DDDDDD",
+                "border-radius": "6",
+                "width": "50",
+                "align-type": "center"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {},
+                  "type": "image"
+                }
+              ],
+              "style": {
+                "aspect-ratio": "1",
+                "margin": "0 12 8 12",
+                "background-color": "#C9D0D3",
+                "border-radius": "22"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            },
+            {
+              "fields": [
+                {
+                  "index": 0,
+                  "style": {
+                    "color": "#ff000000",
+                    "font-size": "10",
+                    "max-lines": "2",
+                    "text-align": "center"
+                  },
+                  "type": "text"
+                }
+              ],
+              "style": {
+                "background-color": "#DDDDDD",
+                "border-radius": "6",
+                "width": "50",
+                "align-type": "center"
+              },
+              "templateId": "ae.tile.common.text",
+              "type": "floorV2"
+            }
+          ],
+          "type": "section"
+        }
+      ],
+      "type": "section"
+    },
+    {
+      "style": {},
+      "templateId": "ae.section.common.container",
+      "type": "section"
+    },
+    {
+      "style": {
+        "background-color": "#ffffff",
+        "border-radius": "8",
+        "box-shadow": "0",
+        "card": "true",
+        "margin": "0 12 12 12",
+        "padding": "8 8 8 8"
+      },
+      "templateId": "ae.section.common.container",
+      "tiles": [
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "style": {
+                "margin": "0 0 8 0"
+              },
+              "templateId": "ae.section.common.free",
+              "tiles": [
+                {
+                  "fields": [
+                    {
+                      "index": 0,
+                      "type": "text"
+                    }
+                  ],
+                  "style": {
+                    "border-radius": "8",
+                    "background-color":"#C9D0D3",
+                    "height": "16",
+                    "width": "16",
+                    "align-type": "left"
+                  },
+                  "templateId": "ae.tile.common.text",
+                  "type": "floorV2"
+                },
+                {
+                  "fields": [
+                    {
+                      "index": 0,
+                      "style": {
+                        "font-family": "sans-serif-black",
+                        "font-size": "12",
+                        "font-weight": "extra-bold",
+                        "max-lines": "1"
+                      },
+                      "type": "text",
+                      "value": "  "
+                    }
+                  ],
+                  "style": {
+                    "height": "16",
+                    "margin": "0 0 0 20",
+                    "background-color": "#F2F2F2",
+                    "border-radius": "8",
+                    "width": "98",
+                    "align-type": "left"
+                  },
+                  "templateId": "ae.tile.common.text",
+                  "type": "floorV2"
+                }
+              ],
+              "type": "section"
+            },
+            {
+              "style": {
+                "column-count": "4",
+                "column-gap": "4"
+              },
+              "templateId": "ae.section.common.grid",
+              "tiles": [
+                {
+                  "style": {
+                    "background-color": "#ffffff"
+                  },
+                  "templateId": "ae.section.common.linear",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "5",
+                        "mask-color": "#FFFFFF"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#FFFFFF",
+                            "font-family": "sans-serif-black",
+                            "font-size": "9",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "align-type": "center",
+                        "border-radius": "13",
+                        "height": "16",
+                        "margin": "4 0 4 0",
+                        "maskColor": "#FFFFFF",
+                        "width": "35"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#000000",
+                            "font-family": "sans-serif-black",
+                            "font-size": "10",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "height": "18",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {},
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "background-color": "#ffffff"
+                  },
+                  "templateId": "ae.section.common.linear",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "5",
+                        "mask-color": "#FFFFFF"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#FFFFFF",
+                            "font-family": "sans-serif-black",
+                            "font-size": "9",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "align-type": "center",
+                        "border-radius": "13",
+                        "height": "16",
+                        "margin": "4 0 4 0",
+                        "maskColor": "#FFFFFF",
+                        "width": "35"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#000000",
+                            "font-family": "sans-serif-black",
+                            "font-size": "10",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "height": "18",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {},
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "background-color": "#ffffff"
+                  },
+                  "templateId": "ae.section.common.linear",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "5",
+                        "mask-color": "#FFFFFF"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#FFFFFF",
+                            "font-family": "sans-serif-black",
+                            "font-size": "9",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "align-type": "center",
+                        "border-radius": "13",
+                        "height": "16",
+                        "margin": "4 0 4 0",
+                        "maskColor": "#FFFFFF",
+                        "width": "35"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#000000",
+                            "font-family": "sans-serif-black",
+                            "font-size": "10",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "height": "18",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {},
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "background-color": "#ffffff"
+                  },
+                  "templateId": "ae.section.common.linear",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "5",
+                        "mask-color": "#FFFFFF"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#FFFFFF",
+                            "font-family": "sans-serif-black",
+                            "font-size": "9",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "align-type": "center",
+                        "border-radius": "13",
+                        "height": "16",
+                        "margin": "4 0 4 0",
+                        "maskColor": "#FFFFFF",
+                        "width": "35"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "color": "#000000",
+                            "font-family": "sans-serif-black",
+                            "font-size": "10",
+                            "font-style": "italic",
+                            "font-weight": "extra-bold",
+                            "height": "18",
+                            "max-lines": "1",
+                            "text-align": "center"
+                          },
+                          "type": "text"
+                        }
+                      ],
+                      "style": {},
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                }
+              ],
+              "type": "section"
+            }
+          ],
+          "type": "section"
+        }
+      ],
+      "type": "section"
+    },
+    {
+      "style": {},
+      "templateId": "ae.section.common.container",
+      "type": "section"
+    },
+    {
+      "style": {},
+      "templateId": "ae.section.common.container",
+      "type": "section"
+    },
+    {
+      "style": {},
+      "templateId": "ae.section.common.container",
+      "type": "section"
+    },
+    {
+      "style": {},
+      "templateId": "ae.section.common.container",
+      "type": "section"
+    },
+    {
+      "style": {
+        "background-color": "#F2F2F2",
+        "border-radius": "8",
+        "box-shadow": "0",
+        "card": "true",
+        "column-count": "2",
+        "column-gap": "1",
+        "ios-card": "true",
+        "margin": "0 12 12 12"
+      },
+      "templateId": "ae.section.common.grid",
+      "tiles": [
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "style": {
+                "background-color": "#ffffff",
+                "padding": "8 8 8 8"
+              },
+              "templateId": "ae.section.common.linear",
+              "tiles": [
+                {
+                  "style": {},
+                  "templateId": "ae.section.common.free",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "border-radius": "8",
+                        "background-color":"#C9D0D3",
+                        "height": "16",
+                        "width": "16",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "font-family": "sans-serif-black",
+                            "font-size": "12",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1"
+                          },
+                          "type": "text",
+                          "value": "  "
+                        }
+                      ],
+                      "style": {
+                        "height": "16",
+                        "margin": "0 0 0 20",
+                        "background-color": "#F2F2F2",
+                        "border-radius": "8",
+                        "width": "98",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "column-count": "2",
+                    "column-gap": "4",
+                    "margin": "8 0 0 0"
+                  },
+                  "templateId": "ae.section.common.grid",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                }
+              ],
+              "type": "section"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "style": {
+                "background-color": "#ffffff",
+                "padding": "8 8 8 8"
+              },
+              "templateId": "ae.section.common.linear",
+              "tiles": [
+                {
+                  "style": {},
+                  "templateId": "ae.section.common.free",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "border-radius": "8",
+                        "background-color":"#C9D0D3",
+                        "height": "16",
+                        "width": "16",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "font-family": "sans-serif-black",
+                            "font-size": "12",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1"
+                          },
+                          "type": "text",
+                          "value": "  "
+                        }
+                      ],
+                      "style": {
+                        "height": "16",
+                        "margin": "0 0 0 20",
+                        "background-color": "#F2F2F2",
+                        "border-radius": "8",
+                        "width": "98",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "column-count": "2",
+                    "column-gap": "4",
+                    "margin": "8 0 0 0"
+                  },
+                  "templateId": "ae.section.common.grid",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                }
+              ],
+              "type": "section"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "style": {
+                "background-color": "#ffffff",
+                "padding": "8 8 8 8"
+              },
+              "templateId": "ae.section.common.linear",
+              "tiles": [
+                {
+                  "style": {},
+                  "templateId": "ae.section.common.free",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "border-radius": "8",
+                        "background-color":"#C9D0D3",
+                        "height": "16",
+                        "width": "16",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "font-family": "sans-serif-black",
+                            "font-size": "12",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1"
+                          },
+                          "type": "text",
+                          "value": "  "
+                        }
+                      ],
+                      "style": {
+                        "height": "16",
+                        "margin": "0 0 0 20",
+                        "background-color": "#F2F2F2",
+                        "border-radius": "8",
+                        "width": "98",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "column-count": "2",
+                    "column-gap": "4",
+                    "margin": "8 0 0 0"
+                  },
+                  "templateId": "ae.section.common.grid",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                }
+              ],
+              "type": "section"
+            }
+          ],
+          "type": "section"
+        },
+        {
+          "style": {},
+          "templateId": "ae.section.common.linear",
+          "tiles": [
+            {
+              "style": {
+                "background-color": "#ffffff",
+                "padding": "8 8 8 8"
+              },
+              "templateId": "ae.section.common.linear",
+              "tiles": [
+                {
+                  "style": {},
+                  "templateId": "ae.section.common.free",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "type": "text"
+                        }
+                      ],
+                      "style": {
+                        "border-radius": "8",
+                        "background-color":"#C9D0D3",
+                        "height": "16",
+                        "width": "16",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {
+                            "font-family": "sans-serif-black",
+                            "font-size": "12",
+                            "font-weight": "extra-bold",
+                            "max-lines": "1"
+                          },
+                          "type": "text",
+                          "value": "  "
+                        }
+                      ],
+                      "style": {
+                        "height": "16",
+                        "margin": "0 0 0 20",
+                        "background-color": "#F2F2F2",
+                        "border-radius": "8",
+                        "width": "98",
+                        "align-type": "left"
+                      },
+                      "templateId": "ae.tile.common.text",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                },
+                {
+                  "style": {
+                    "column-count": "2",
+                    "column-gap": "4",
+                    "margin": "8 0 0 0"
+                  },
+                  "templateId": "ae.section.common.grid",
+                  "tiles": [
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    },
+                    {
+                      "fields": [
+                        {
+                          "index": 0,
+                          "style": {},
+                          "type": "image"
+                        }
+                      ],
+                      "style": {
+                        "aspect-ratio": "1",
+                        "border-radius": "4"
+                      },
+                      "templateId": "ae.tile.common.photo",
+                      "type": "floorV2"
+                    }
+                  ],
+                  "type": "section"
+                }
+              ],
+              "type": "section"
+            }
+          ],
+          "type": "section"
+        }
+      ],
+      "type": "section"
+    }
+  ]
+}

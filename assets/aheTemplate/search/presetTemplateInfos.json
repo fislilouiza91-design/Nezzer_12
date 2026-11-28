@@ -1,0 +1,100 @@
+{
+  "ahe_search_store_direct_upgrade": {
+    "version": 10004,
+    "main.ahe": "aheTemplate/search/ahe_search_store_direct_upgrade/10004/main.ahe"
+  },
+  "ahe_fullspan_content": {
+    "version": 10005,
+    "main.ahe": "aheTemplate/search/ahe_fullspan_content/10005/main.ahe"
+  },
+  "ahe_ae_search_module_title": {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ahe_ae_search_module_title/10000/main.ahe"
+  },
+  "ahe_search_zero_rcmd_module": {
+    "version": 10017,
+    "main.ahe": "aheTemplate/search/ahe_search_zero_rcmd_module/10017/main.ahe"
+  },
+  "ahe_search_roll_display_tips": {
+    "version": 10035,
+    "main.ahe": "aheTemplate/search/ahe_search_roll_display_tips/10035/main.ahe",
+    "other": {
+      "index.js": "aheTemplate/search/ahe_search_roll_display_tips/10035/index.js"
+    }
+  },
+  "ahe_ae_rcmd_bottom_compliance": {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ahe_ae_rcmd_bottom_compliance/10000/main.ahe"
+  },
+  "ahe_detail_rcmd_find_similar_cell": {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ahe_detail_rcmd_find_similar_cell/10000/main.ahe"
+  },
+  "ahe_detail_rcmd_head_cell": {
+    "version": 10002,
+    "main.ahe": "aheTemplate/search/ahe_detail_rcmd_head_cell/10002/main.ahe"
+  },
+  "ahe_detail_recommend_card": {
+    "version": 10060,
+    "main.ahe": "aheTemplate/search/ahe_detail_recommend_card/10060/main.ahe"
+  },
+  "ahe_detail_rcmd_grid_cell": {
+    "version": 10001,
+    "main.ahe": "aheTemplate/search/ahe_detail_rcmd_grid_cell/10001/main.ahe"
+  },
+  "ahe_detail_rcmd_local_new_cell": {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ahe_detail_rcmd_local_new_cell/10000/main.ahe"
+  },
+  "ahe_detail_rcmd_newdata_cell": {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ahe_detail_rcmd_newdata_cell/10000/main.ahe"
+  },
+  "ahe_app_search_modal_card": {
+    "version": 10001,
+    "main.ahe": "aheTemplate/search/ahe_app_search_modal_card/10001/main.ahe"
+  },
+  "ahe_discover_more" : {
+    "version": 2,
+    "main.ahe": "aheTemplate/search/ahe_discover_more/2/main.ahe"
+  },
+  "ahe_search_refine_filter_module" : {
+    "version": 10031,
+    "main.ahe": "aheTemplate/search/ahe_search_refine_filter_module/10031/main.ahe"
+  },
+  "ae_home_rcmd_banner" : {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ae_home_rcmd_banner/10000/main.ahe"
+  },
+  "ae_home_rcmd_code" : {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ae_home_rcmd_code/10000/main.ahe"
+  },
+  "ae_home_rcmd_viva" : {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ae_home_rcmd_viva/10000/main.ahe"
+  },
+  "ae_home_rcmd_channel" : {
+    "version": 10000,
+    "main.ahe": "aheTemplate/search/ae_home_rcmd_channel/10000/main.ahe"
+  },
+  "ahe_ae_search_guess_i2q_entry_grid" : {
+    "version": 10014,
+    "main.ahe": "aheTemplate/search/ahe_ae_search_guess_i2q_entry_grid/10014/main.ahe"
+  },
+  "ahe_app_rcmd_new_card" : {
+    "version": 10136,
+    "main.ahe": "aheTemplate/search/ahe_app_rcmd_new_card/10136/main.ahe"
+  },
+  "ahe_ae_rcmd_coupon_card" : {
+    "version": 10020,
+    "main.ahe": "aheTemplate/search/ahe_ae_rcmd_coupon_card/10020/main.ahe",
+    "other": {
+      "index.js": "aheTemplate/search/ahe_ae_rcmd_coupon_card/10020/index.js"
+    }
+  },
+  "ahe_search_store_struct" : {
+    "version": 10062,
+    "main.ahe": "aheTemplate/search/ahe_search_store_struct/10062/main.ahe"
+  }
+}

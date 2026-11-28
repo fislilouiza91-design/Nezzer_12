@@ -1,0 +1,58 @@
+
+{
+  "models": [
+    {
+      "r": {
+        "auto_update": "",
+        "fmd5": "a9b58bf831ea009376ba849fad5e6a65",
+        "furl": "https://dtmall-tel.alicdn.com/devai/upload/res/1649665715163/plt_cam_autodetect_main.res.zip",
+        "files": {
+          "det.mnn": "b79a6fc9b21157b967c5d04e722b4bd7",
+          "cls_valid.mnn": "0817d570b61f19e5426f2a842a6e81c8"
+        }
+      },
+      "mmd5": "08381b83f74235113dd6fe39b666f366",
+      "cln": "TaskClass",
+      "fmd5": "8bd802bb49b91b3551c8a8e00f59657c",
+      "ena": 10000,
+      "furl": "https://dtmall-tel.alicdn.com/devai/upload/ptn/1649665713350/obscure/plt_cam_autodetect.zip",
+      "id": 25798,
+      "n": "plt_cam_autodetect",
+      "cid": "v1_android_048"
+    },
+    {
+      "mmd5": "531aa6340c63878b256332a1b8e7997a",
+      "cln": "TaskClass",
+      "fmd5": "e490ecad3a5068f4b7c36ba99698d4ed",
+      "furl": "https://dtmall-tel.alicdn.com/devai/upload/ptn/1754480666023/raw/mnn_llm_demo.zip",
+      "ena": 10000,
+      "n": "mnn_llm_demo",
+      "cid": "0806"
+    }
+  ],
+  "py": {
+    "fmd5": "5cc77f080d1b6038746dfcdb351202be",
+    "furl": "https://dtmall-tel.alicdn.com/devai/upload/upUtlink/1646122618872/raw/core.zip",
+    "id": 25617,
+    "n": "core",
+    "md5": "eb6584cabe84e99e457859fae4772ff9"
+  },
+  "id": 20145,
+  "libs": [
+    {
+      "fmd5": "5cc77f080d1b6038746dfcdb351202be",
+      "furl": "https://dtmall-tel.alicdn.com/devai/upload/upUtlink/1646122618872/raw/core.zip",
+      "id": 25617,
+      "n": "core",
+      "md5": "eb6584cabe84e99e457859fae4772ff9"
+    },
+    {
+      "fmd5": "a4053f4ff4aa79163c84979ee99d3af2",
+      "furl": "https://dtmall-tel.alicdn.com/devai/upload/upUtlink/1646122822588/raw/cvcore.zip",
+      "id": 25618,
+      "n": "cvcore",
+      "md5": "de949e4ead22c310cfc4d27640ec76a2"
+    }
+  ],
+  "config_deploy_time": "1650803191142"
+}

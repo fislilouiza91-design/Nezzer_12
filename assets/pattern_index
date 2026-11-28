@@ -1,0 +1,22 @@
+{
+  "patternIndex": {
+    "ar": "CLDR_FORMAT_TIME_AE_AR",
+    "de": "CLDR_FORMAT_TIME_AE_DE",
+    "en": "CLDR_FORMAT_TIME_AE_EN",
+    "es": "CLDR_FORMAT_TIME_AE_ES",
+    "fr": "CLDR_FORMAT_TIME_AE_FR",
+    "he": "CLDR_FORMAT_TIME_AE_HE",
+    "id": "CLDR_FORMAT_TIME_AE_ID",
+    "it": "CLDR_FORMAT_TIME_AE_IT",
+    "ja": "CLDR_FORMAT_TIME_AE_JA",
+    "ko": "CLDR_FORMAT_TIME_AE_KO",
+    "nl": "CLDR_FORMAT_TIME_AE_NL",
+    "pl": "CLDR_FORMAT_TIME_AE_PL",
+    "pt": "CLDR_FORMAT_TIME_AE_PT",
+    "ru": "CLDR_FORMAT_TIME_AE_RU",
+    "th": "CLDR_FORMAT_TIME_AE_TH",
+    "tr": "CLDR_FORMAT_TIME_AE_TR",
+    "uk": "CLDR_FORMAT_TIME_AE_UK",
+    "vi": "CLDR_FORMAT_TIME_AE_VI"
+  }
+}

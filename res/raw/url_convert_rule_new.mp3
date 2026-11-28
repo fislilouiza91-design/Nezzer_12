@@ -1,0 +1,59 @@
+{
+  "dispatcherRules": [
+    {
+        "url": ".+.aliexpress.com/item/(.+)/(\\d+).html",
+        "matchType": "regexp",
+        "alias": "aliexpress://product/detail",
+        "regexpParamRule": {
+          "2": "productId"
+        }
+    },
+    {
+            "url": "(http|https)://(.*).aliexpress.com/wholesale\\?.*",
+            "matchType": "regexp",
+            "alias": "aecmd://list"
+    },
+    {
+          "url": "(.+).aliexpress.com/category/(\\d+)/(.+).htm",
+          "matchType": "regexp",
+          "alias": "aliexpress://list",
+          "regexpParamRule": {
+            "1": "domain",
+            "2": "cateId",
+            "3": "cateName"
+          }
+    },
+    {
+          "url": "(.+).aliexpress.com/store/product/(.+)/(\\d+)_(\\d+).html",
+          "matchType": "regexp",
+          "alias": "aliexpress://product/detail",
+          "regexpParamRule": {
+            "1": "domain",
+            "2": "subject",
+            "3": "storeId",
+            "4": "productId"
+          }
+    },
+    {
+        "url": "(.+\\.)?aliexpress\\.(\\w+)/store/(\\d+)",
+        "matchType": "regexp",
+        "alias": "aecmd://store/home",
+         "regexpParamRule": {
+           "3": "storeNo"
+          }
+    },
+    {
+          "url": "m.aliexpress.com/app/tracking.html\\?orderId=(\\d+)",
+          "matchType": "regexp",
+          "alias": "aliexpress://goto?url=https://www.aliexpress.com/p/tracking/index.html?pay_result=1",
+          "regexpParamRule": {
+            "1": "tradeOrderId"
+          }
+    },
+    {
+     "url": "https://m.aliexpress.com/app/search/imageSearch.html.*",
+     "matchType": "regexp",
+     "alias": "aecmd://search/images"
+    }
+  ]
+}

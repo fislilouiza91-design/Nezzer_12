@@ -1,0 +1,24 @@
+{
+  "categoryTabs": {
+    "selectedTab": "",
+    "items": [
+      {
+        "tabId": "fallback_default",
+        "title": "",
+        "selected": true
+      }
+    ]
+  },
+  "themeTabs": {},
+  "themeStyle": false,
+  "fountainTabs": {
+    "items": [
+      {
+        "appUrlParams": {}
+      }
+    ]
+  },
+  "trace": {
+    "utLogMap": {}
+  }
+}
