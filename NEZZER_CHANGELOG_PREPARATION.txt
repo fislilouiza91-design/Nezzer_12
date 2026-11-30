@@ -1,0 +1,47 @@
+Nezzer preparation changes
+==========================
+
+Changed:
+- README.md and README_english.md: clarified Nezzer features and upstream attribution.
+- app/src/main/res/values/strings.xml: changed source URL to Nezzer repository; added upstream attribution labels; clarified Lightning Browser label.
+- app/src/main/res/xml/preference_about.xml: added Nezzer source link and separate SmartCookieWeb upstream link; updated license URLs to HTTPS.
+- build.gradle: updated targetSdkVersion from 34 to 36.
+- fastlane/metadata/android/en-US/{title,short_description,full_description}.txt: replaced stale SmartCookieWeb browser store listing with Nezzer description and attribution.
+- .gitignore: excluded common signing credential and local secret files.
+
+Added:
+- THIRD_PARTY_NOTICES.md
+- OPEN_SOURCE_LICENSES.md
+
+Intentionally unchanged:
+- LICENSE (original MPL-2.0 text).
+- AndroidManifest.xml and network_security_config.xml: this is a browser and it supports arbitrary HTTP sites; globally disabling cleartext traffic could break browser functionality. These settings require a separate security review, not a blind replacement.
+- Existing upstream service URLs and features, since they are runtime dependencies and must not be removed without testing.
+- Existing app versionCode/versionName and signing configuration.
+
+Not yet verified:
+- Full Gradle release build and device testing.
+- Actual runtime data flows and final privacy policy / Play Data safety declarations.
+- Complete resolved third-party dependency license inventory.
+- Whether every file in the repository is MPL-covered or independently licensed; retain per-file notices and verify provenance before changing individual headers.
+
+
+Private repository visibility correction (2026-11-23): Removed the private Nezzer repository URL from public-facing README files, app About preferences, store listing metadata, and licensing notices. The About screen retains attribution to the upstream SmartCookieWeb project. Added a reminder that MPL-covered Corresponding Source must still be provided to executable recipients through a compliant distribution method before release.
+
+
+Product metrics retrieval improvement (2026-11-23)
+- Display product recommendations immediately; fetch missing rating/sales metrics asynchronously.
+- Update visible product cards after background enrichment without waiting for the 15-second results timeout.
+- Expand product-page extraction to structured JSON, embedded state scripts, and visible page text.
+- Improve localized sales-count parsing (decimal commas, K/M, Chinese units, and Arabic-Indic digits).
+
+
+Update: strengthened AliExpress embedded-script extraction. The parser now uses balanced brace/bracket scanning, respects quoted strings and comments, prioritizes window.runParams assignments, and attempts other embedded JSON objects/arrays.
+
+
+Targeted AliExpress data-fetch improvements (free shipping, rating, sold count)
+- Detail-page enrichment now runs when rating, sold count, OR free-shipping status is missing.
+- Free-shipping detection checks structured flags, zero/free shipping-fee fields, embedded product JSON, and visible/embedded page text in multiple languages.
+- Rating and sales extraction recognizes additional field aliases and English, French, Chinese, and Arabic page-text patterns.
+- Native product updates now carry a positive free-shipping result while preserving previously known values.
+- No unrelated search, ranking, or product-display behavior was intentionally changed.
