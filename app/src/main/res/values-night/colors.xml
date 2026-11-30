@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nezzer_screen_background">#121212</color>
+    <color name="nezzer_brand_red">#FF5148</color>
+    <color name="nezzer_text_on_brand">#FFFFFF</color>
+    <color name="nezzer_text_primary">#F5F5F5</color>
+    <color name="nezzer_text_secondary">#D0D0D0</color>
+    <color name="nezzer_card_border">#383838</color>
+    <color name="nezzer_input_background">#242424</color>
+    <color name="nezzer_product_image_background">#303030</color>
+    <color name="nezzer_sort_inactive_background">#383838</color>
+    <color name="nezzer_sort_inactive_text">#E0E0E0</color>
+    <color name="nezzer_sheet_handle">#666666</color>
+</resources>
