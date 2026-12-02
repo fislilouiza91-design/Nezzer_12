@@ -1,6 +1,5 @@
 package com.cookiegames.smartcookie
 
-import android.os.Build
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.FormBody
@@ -51,6 +50,7 @@ class AliExpressSimilarSearchClient {
         osf: String,
         productId: String,
         skuId: String,
+        pageId: String,
         page: Int = 1,
         streamId: String? = null,
         callback: (List<SimilarProductCard>, String?) -> Unit
@@ -64,42 +64,53 @@ class AliExpressSimilarSearchClient {
 
         val aep = cookieValue(cookieHeader, "aep_usuc_f")
         val xman = decode(cookieValue(cookieHeader, "xman_us_f"))
+        val cna = cookieValue(cookieHeader, "cna")
+        val acsRt = xmanValue(xman, "acs_rt")
         val locale = xmanValue(xman, "x_locale")
             .ifBlank { aepValue(aep, "b_locale") }
             .ifBlank { "en_US" }
         val currency = aepValue(aep, "c_tp").ifBlank { "USD" }
         val region = aepValue(aep, "region").ifBlank { "US" }
-        val language = locale.substringBefore("_").ifBlank { "en" }
 
+        // Match the previously working Nezzer MTOP payload. The selected gallery
+        // image is the image signed into this request, not the original page image.
         val params = JSONObject().apply {
-            put("searchBizScene", "imageSearch")
-            put("clientType", "android")
+            put("DEBUG_", false)
+            put("buyerAliId", "")
+            put("clientType", "pc")
+            put("cookieId", cna)
+            put("currency", currency)
+            put("image", imageUrl.substringBefore("_"))
+            put("isNewImageSearch", true)
+            put("lang", locale)
             put("locale", locale)
-            put("sversion", "10000")
-            put("style", "gallery")
-            put("shpt_co", region)
-            put("_state", "")
-            put("_city", "")
-            put("_lang", locale)
-            put("_currency", currency)
-            put("lang", language)
-            put("isAENSearch", "true")
-            put("supportNJ", "true")
             put("osf", osf)
-            put("image", imageUrl)
-            put("page", page.toString())
-            put("pageSize", "10")
-            put("isNewImageSearch", "true")
-            put("isSimilarPage", "true")
-            put("subScenario", "slide_find_similar")
-            put("os_version", Build.VERSION.RELEASE ?: "")
-            put("app_client_v", APP_VERSION)
-            put("appVersion", "80005998")
-            put("ttid", "play@com.alibaba.aliexpresshd_Android_8.180.1")
-            put("x-appKey", APP_KEY)
-            if (productId.isNotBlank()) put("productId", productId)
-            if (skuId.isNotBlank()) put("skuId", skuId)
-            if (!streamId.isNullOrBlank()) put("streamId", streamId)
+            put("page", page)
+            put("pageSize", 20)
+            put("platform", "pc")
+            put("productId", productId)
+            put("recommendInfo", JSONObject().apply {
+                put("cna", cna)
+                put("foreverRandomToken", acsRt)
+                put("pageId", pageId)
+            }.toString())
+            put("searchBizScene", "imageSearch")
+            put("selectedStyleTab", 0)
+            put("shipToCountry", region)
+            put("shpt_co", region)
+            put("sortOrder", "default")
+            put("sortType", "default")
+            put("sversion", 10000)
+            put("visitorId", cna)
+            put("x-appKey", APP_KEY.toLong())
+            put("x-reqbiz-ext", "affi_params%3D%2Cae_u_p_s%3D2%2Cglobal_abtest%3D%257B%2522global_union_ab_exp_4%2522%253A%25220%2522%252C%2522st_SE_1736852788277%2522%253A%2522stg_4159%2522%257D")
+            put("_city", "")
+            put("_currency", currency)
+            put("_state", "")
+            if (!streamId.isNullOrBlank()) {
+                put("streamId", streamId)
+                put("realReffer", "")
+            }
         }
 
         val data = JSONObject()
@@ -107,7 +118,7 @@ class AliExpressSimilarSearchClient {
             .put("params", params.toString())
             .toString()
         val timestamp = System.currentTimeMillis().toString()
-        val sign = md5("$token&$timestamp&$APP_KEY&$data")
+        val sign = md5("$token&$timestamp&$APP_KEY&$data").lowercase()
         val apiHost = if (productPageUrl.contains("aliexpress.us", true)) {
             "recom-acs.aliexpress.us"
         } else {
@@ -115,8 +126,8 @@ class AliExpressSimilarSearchClient {
         }
         val apiUrl = "https://$apiHost$API_PATH" +
             "?jsv=2.5.1&appKey=$APP_KEY&t=$timestamp&sign=$sign" +
-            "&api=mtop.relationrecommend.aliexpressrecommend.recommend" +
-            "&v=1.0&timeout=20000&type=originaljson&dataType=json"
+            "&api=mtop.relationrecommend.AliExpressRecommend.recommend" +
+            "&v=1.0&timeout=10000&type=originaljson&dataType=jsonp"
 
         val request = Request.Builder()
             .url(apiUrl)
