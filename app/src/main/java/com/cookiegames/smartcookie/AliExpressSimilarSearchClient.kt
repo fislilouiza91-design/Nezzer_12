@@ -91,7 +91,7 @@ class AliExpressSimilarSearchClient {
             put("pageSize", "10")
             put("isNewImageSearch", "true")
             put("isSimilarPage", "true")
-            put("subScenario", "skuOutOfStock")
+            put("subScenario", "slide_find_similar")
             put("os_version", Build.VERSION.RELEASE ?: "")
             put("app_client_v", APP_VERSION)
             put("appVersion", "80005998")
