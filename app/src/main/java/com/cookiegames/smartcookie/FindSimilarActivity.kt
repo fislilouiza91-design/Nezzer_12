@@ -265,27 +265,14 @@ class FindSimilarActivity : AppCompatActivity() {
         if (image.isBlank()) return
         selectedImage = image
         if (productImages.isNotEmpty()) renderGallery()
-        val osf = if ((skuStock ?: 0) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
-        val route = Uri.parse("https://m.aliexpress.com/imagesearch/similarpop.html")
-            .buildUpon()
-            .appendQueryParameter("isSimilarPage", "true")
-            .appendQueryParameter("subScenario", "skuOutOfStock")
-            .appendQueryParameter("image", image)
-            .appendQueryParameter("osf", osf)
-            .apply {
-                if (productId.isNotBlank()) appendQueryParameter("productId", productId)
-                if (skuId.isNotBlank()) appendQueryParameter("skuId", skuId)
-                appendQueryParameter("page", "1")
-                appendQueryParameter("pageSize", "10")
-                appendQueryParameter("isNewImageSearch", "true")
-            }
-            .build().toString()
+        val osf = if ((skuStock ?: 1) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
         currentSearchCall?.cancel()
         val requestNumber = ++searchSequence
         val cookies = CookieManager.getInstance().getCookie(productPageUrl).orEmpty()
         statusView.text = "جارٍ البحث عن منتجات مشابهة للصورة المحددة…"
         if (cookies.isBlank()) {
-            resultsView.loadUrl(route)
+            statusView.text = "تعذر بدء البحث: جلسة AliExpress غير متاحة."
+            showMessagePage("لم يتم العثور على ملفات جلسة AliExpress اللازمة للبحث. أعد فتح صفحة المنتج ثم حاول مجدداً.")
             return
         }
         currentSearchCall = similarSearchClient.search(
@@ -302,8 +289,9 @@ class FindSimilarActivity : AppCompatActivity() {
                     statusView.text = "عُثر على ${products.size} منتجاً مشابهاً"
                     renderProductCards(products)
                 } else {
-                    statusView.text = error ?: "لم تُرجع خدمة AliExpress نتائج؛ يجري فتح مسار البحث الأصلي…"
-                    resultsView.loadUrl(route)
+                    val reason = error ?: "لم تُرجع خدمة AliExpress نتائج لهذه الصورة."
+                    statusView.text = "تعذر جلب المنتجات المشابهة"
+                    showMessagePage("لم يتم الحصول على نتائج من خدمة البحث عن الصور.\\n\\nالتفاصيل: ${reason}\\n\\nلم نعد نفتح رابط صفحة قديم يعرض Page not found.")
                 }
             }
         }
