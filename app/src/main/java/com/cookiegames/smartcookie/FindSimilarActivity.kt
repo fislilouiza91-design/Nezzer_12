@@ -46,25 +46,18 @@ class FindSimilarActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = pageColor
+        window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility =
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pageColor)
         }
-        root.addView(buildHeader())
-        statusView = TextView(this).apply {
-            text = "جارٍ تحميل صور المنتج من AliExpress…"
-            textSize = 12f
-            setTextColor(muted)
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-        }
-        root.addView(statusView, LinearLayout.LayoutParams(-1, dp(38)))
-
         galleryView = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled = true
@@ -83,9 +76,19 @@ class FindSimilarActivity : AppCompatActivity() {
                 }
             }
         }
-        // Single edge-to-edge product image; swipe horizontally to change the source image.
-        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(220)))
+        // The product photo replaces the title/header and extends behind the status bar.
+        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(286)))
 
+        statusView = TextView(this).apply {
+            text = "جارٍ تحميل صور المنتج من AliExpress…"
+            textSize = 12f
+            setTextColor(muted)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+        }
+        root.addView(statusView, LinearLayout.LayoutParams(-1, dp(38)))
+
+        // Single edge-to-edge product image; swipe horizontally to change the source image.
         val resultsHeading = TextView(this).apply {
             text = "منتجات مشابهة"
             textSize = 17f
@@ -149,25 +152,6 @@ class FindSimilarActivity : AppCompatActivity() {
         productId = Regex("/(?:item|i)/(\\d{8,})").find(productUrl)?.groupValues?.getOrNull(1).orEmpty()
         showMessagePage("يتم الآن استخراج صور المنتج وخياراته…")
         sourceView.loadUrl(productUrl)
-    }
-
-    private fun buildHeader(): View {
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(10), dp(18), dp(10))
-            setBackgroundColor(brand)
-        }
-        header.addView(TextView(this).apply {
-            text = "‹"; textSize = 34f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-            setOnClickListener { finish() }
-        }, LinearLayout.LayoutParams(dp(42), dp(46)))
-        header.addView(TextView(this).apply {
-            text = "Find Similar"; textSize = 20f; setTextColor(Color.WHITE)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(this).apply { text = "AliExpress"; textSize = 12f; setTextColor(Color.WHITE) })
-        return header
     }
 
     private fun extractProductData(webView: WebView) {
