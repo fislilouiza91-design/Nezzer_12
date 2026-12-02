@@ -91,6 +91,13 @@
         </activity>
 
         <activity
+            android:name=".FindSimilarActivity"
+            android:exported="false"
+            android:label="Find Similar"
+            android:theme="@style/Theme.LightTheme"
+            android:parentActivityName=".NezzerActivity" />
+
+        <activity
             android:theme="@style/Theme.SettingsTheme"
             android:name=".download.DownloadActivity" />
         <activity
