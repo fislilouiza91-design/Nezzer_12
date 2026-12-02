@@ -114,7 +114,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 }
             }
         }
-        root.addView(sourceView, LinearLayout.LayoutParams(dp(1), dp(1)))
+        root.addView(sourceView, LinearLayout.LayoutParams(-1, dp(1)))
         setContentView(root)
 
         CookieManager.getInstance().setAcceptCookie(true)
@@ -127,7 +127,7 @@ class FindSimilarActivity : AppCompatActivity() {
             showMessagePage("أدخل رابط منتج AliExpress صالحاً ثم أعد المحاولة.")
             return
         }
-        productId = Regex("/(?:item/)?(\\d{8,})").find(productUrl)?.groupValues?.getOrNull(1).orEmpty()
+        productId = Regex("/(?:item|i)/(\\d{8,})").find(productUrl)?.groupValues?.getOrNull(1).orEmpty()
         showMessagePage("يتم الآن استخراج صور المنتج وخياراته…")
         sourceView.loadUrl(productUrl)
     }
@@ -211,7 +211,8 @@ class FindSimilarActivity : AppCompatActivity() {
 
     private fun renderGallery() {
         val cards = productImages.mapIndexed { index, image ->
-            """<a href="nezzer://select?image=${Uri.encode(image)}" class="tile">
+            val border = if (image == selectedImage) "#e62d34" else "#e6e8ed"
+            """<a href="nezzer://select?image=${Uri.encode(image)}" class="tile" style="border-color:$border">
               <img src="${html(image)}"><span>${if (index == 0) "الصورة الرئيسية" else "صورة ${index + 1}"}</span></a>"""
         }.joinToString("")
         val page = """
@@ -231,10 +232,11 @@ class FindSimilarActivity : AppCompatActivity() {
         if (image.isBlank()) return
         selectedImage = image
         if (productImages.isNotEmpty()) renderGallery()
-        val osf = if (skuStock == 0) "app_pdp_sold_out" else "app_pdp_buy_limit"
+        val osf = if ((skuStock ?: 0) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
         val route = Uri.parse("https://m.aliexpress.com/imagesearch/similarpop.html")
             .buildUpon()
             .appendQueryParameter("isSimilarPage", "true")
+            .appendQueryParameter("subScenario", "skuOutOfStock")
             .appendQueryParameter("image", image)
             .appendQueryParameter("osf", osf)
             .apply {
@@ -259,8 +261,24 @@ class FindSimilarActivity : AppCompatActivity() {
 
     private fun normalizeProductUrl(raw: String): String {
         if (raw.isBlank()) return ""
-        val candidate = if (raw.startsWith("http://", true) || raw.startsWith("https://", true)) raw
-            else if (raw.startsWith("www.", true)) "https://$raw" else raw
+        if (raw.startsWith("aliexpress://", true)) {
+            val deepLink = Uri.parse(raw)
+            val id = deepLink.getQueryParameter("productId")
+                ?: deepLink.getQueryParameter("itemId")
+                ?: deepLink.getQueryParameter("shareId")
+                ?: Regex("(\\d{8,})").find(raw)?.value
+            if (!id.isNullOrBlank()) return "https://www.aliexpress.com/item/$id.html"
+            val embedded = deepLink.getQueryParameter("url") ?: deepLink.getQueryParameter("shareUrl")
+            if (!embedded.isNullOrBlank()) return normalizeProductUrl(embedded)
+            return ""
+        }
+        val candidate = when {
+            raw.startsWith("http://", true) || raw.startsWith("https://", true) -> raw
+            raw.startsWith("//") -> "https:$raw"
+            raw.startsWith("www.", true) || raw.startsWith("m.aliexpress.", true) ||
+                raw.startsWith("aliexpress.", true) -> "https://$raw"
+            else -> raw
+        }
         return try {
             val uri = Uri.parse(candidate)
             if (isAliExpressHost(uri.host.orEmpty())) candidate else ""
