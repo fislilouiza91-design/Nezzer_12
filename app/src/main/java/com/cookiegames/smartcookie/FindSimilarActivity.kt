@@ -215,7 +215,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 skuId = data.optString("skuId")
                 skuStock = if (data.isNull("stock")) null else data.optInt("stock")
                 renderGallery()
-                statusView.text = "تم العثور على \${productImages.size} صورة. اختر صورة للبحث."
+                statusView.text = "تم العثور على ${productImages.size} صورة. اختر صورة للبحث."
                 selectImage(productImages.first())
             } catch (_: Exception) {
                 retryProductExtraction()
@@ -225,7 +225,7 @@ class FindSimilarActivity : AppCompatActivity() {
 
     private fun retryProductExtraction() {
         if (extractionAttempts < 5 && !isFinishing && !isDestroyed) {
-            statusView.text = "جارٍ تحميل بيانات المنتج وصوره… (\${extractionAttempts}/5)"
+            statusView.text = "جارٍ تحميل بيانات المنتج وصوره… (${extractionAttempts}/5)"
             sourceView.postDelayed({ extractProductData(sourceView) }, 1200L)
         } else {
             statusView.text = "لم تظهر صور المنتج في الصفحة بعد عدة محاولات."
