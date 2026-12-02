@@ -12,6 +12,7 @@ import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import okhttp3.Call
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -34,6 +35,10 @@ class FindSimilarActivity : AppCompatActivity() {
     private var selectedImage = ""
     private var extractionAttempts = 0
     private var extractionFinished = false
+    private var productPageUrl = ""
+    private var currentSearchCall: Call? = null
+    private var searchSequence = 0
+    private val similarSearchClient = AliExpressSimilarSearchClient()
 
     private val pageColor = Color.rgb(247, 248, 250)
     private val muted = Color.rgb(112, 118, 128)
@@ -112,6 +117,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     if (url.isNullOrBlank() || !isAliExpressHost(Uri.parse(url).host.orEmpty())) return
+                    productPageUrl = url
                     view?.let { page -> page.postDelayed({ extractProductData(page) }, 900L) }
                 }
             }
@@ -259,7 +265,7 @@ class FindSimilarActivity : AppCompatActivity() {
         if (image.isBlank()) return
         selectedImage = image
         if (productImages.isNotEmpty()) renderGallery()
-        val osf = skuStock?.let { if (it < 1) "app_pdp_sold_out" else "app_pdp_buy_limit" } ?: "app_pdp_buy_limit"
+        val osf = if ((skuStock ?: 0) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
         val route = Uri.parse("https://m.aliexpress.com/imagesearch/similarpop.html")
             .buildUpon()
             .appendQueryParameter("isSimilarPage", "true")
@@ -274,10 +280,57 @@ class FindSimilarActivity : AppCompatActivity() {
                 appendQueryParameter("isNewImageSearch", "true")
             }
             .build().toString()
-        statusView.text = "جارٍ تحميل المنتجات المشابهة للصورة المحددة…"
-        resultsView.loadUrl(route)
+        currentSearchCall?.cancel()
+        val requestNumber = ++searchSequence
+        val cookies = CookieManager.getInstance().getCookie(productPageUrl).orEmpty()
+        statusView.text = "جارٍ البحث عن منتجات مشابهة للصورة المحددة…"
+        if (cookies.isBlank()) {
+            resultsView.loadUrl(route)
+            return
+        }
+        currentSearchCall = similarSearchClient.search(
+            cookieHeader = cookies,
+            productPageUrl = productPageUrl,
+            imageUrl = image,
+            osf = osf,
+            productId = productId,
+            skuId = skuId
+        ) { products, error ->
+            runOnUiThread {
+                if (requestNumber != searchSequence || isFinishing || isDestroyed) return@runOnUiThread
+                if (products.isNotEmpty()) {
+                    statusView.text = "عُثر على ${products.size} منتجاً مشابهاً"
+                    renderProductCards(products)
+                } else {
+                    statusView.text = error ?: "لم تُرجع خدمة AliExpress نتائج؛ يجري فتح مسار البحث الأصلي…"
+                    resultsView.loadUrl(route)
+                }
+            }
+        }
     }
 
+    private fun renderProductCards(products: List<SimilarProductCard>) {
+        val cards = products.joinToString("") { product ->
+            val price = if (product.price.isNotBlank()) "<div class=\"price\">${html(product.price)}</div>" else ""
+            val rating = if (product.rating.isNotBlank()) "<span>★ ${html(product.rating)}</span>" else ""
+            val sold = if (product.sold.isNotBlank()) "<span>${html(product.sold)}</span>" else ""
+            """<a class="card" href="${html(product.productUrl)}">
+              <div class="photo"><img src="${html(product.imageUrl)}"></div>
+              <div class="title">${html(product.title)}</div>$price
+              <div class="meta">$rating $sold</div></a>"""
+        }
+        val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+          <style>*{box-sizing:border-box}body{margin:0;padding:10px;background:#f7f8fa;font-family:Arial,sans-serif}
+          .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+          .card{display:block;min-width:0;padding:8px;background:#fff;border:1px solid #e8eaf0;border-radius:12px;color:#24262b;text-decoration:none}
+          .photo{height:158px;display:flex;align-items:center;justify-content:center;background:#fff}
+          .photo img{max-width:100%;max-height:100%;object-fit:contain}
+          .title{font-size:12px;line-height:1.4;height:34px;overflow:hidden;margin-top:7px}
+          .price{font-size:15px;font-weight:bold;color:#e62d34;margin-top:7px}
+          .meta{display:flex;justify-content:space-between;gap:5px;color:#777;font-size:10px;margin-top:6px}</style>
+          </head><body><div class="grid">$cards</div></body></html>"""
+        resultsView.loadDataWithBaseURL("https://www.aliexpress.com/", page, "text/html", "UTF-8", null)
+    }
     private fun showMessagePage(message: String) {
         val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
           <style>body{font-family:Arial;background:#f7f8fa;color:#555;display:flex;align-items:center;
@@ -325,6 +378,8 @@ class FindSimilarActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        currentSearchCall?.cancel()
+        currentSearchCall = null
         listOf(sourceView, galleryView, resultsView).forEach {
             it.stopLoading()
             it.loadUrl("about:blank")
