@@ -161,18 +161,17 @@ class FindSimilarActivity : AppCompatActivity() {
               var found = [];
               function add(value) {
                 if (!value) return;
-                value = String(value).trim().replace(/\\u002F/gi, '/').replace(/\\\\\//g, '/').replace(/&amp;/gi, '&');
+                value = String(value).trim().replace(/&amp;/g, '&');
+                if (value.indexOf('\\/') >= 0) value = value.split('\\/').join('/');
                 if (value.indexOf('//') === 0) value = location.protocol + value;
                 if (value.indexOf('http') !== 0) return;
                 value = value.replace(/[),;]+$/, '');
-                if (!/(alicdn\\.com|aliexpress-media\\.com)/i.test(value)) return;
+                if (!/(alicdn[.]com|aliexpress-media[.]com)/i.test(value)) return;
                 if (found.indexOf(value) < 0) found.push(value);
               }
               function scanText(text) {
                 if (!text) return;
-                var re = /(?:https?:)?\\/{2}[^"'\\s<>\\\\]*(?:alicdn\\.com|aliexpress-media\\.com)[^"'\\s<>\\\\]*/gi;
-                var match;
-                while ((match = re.exec(text)) !== null) add(match[0]);
+                text.split(/["' <>]/).forEach(add);
               }
               document.querySelectorAll('img').forEach(function(img) {
                 add(img.getAttribute('data-zoom-image'));
@@ -182,17 +181,13 @@ class FindSimilarActivity : AppCompatActivity() {
                 add(img.getAttribute('data-image'));
                 add(img.currentSrc || img.src);
                 (img.getAttribute('srcset') || '').split(',').forEach(function(part) {
-                  add(part.trim().split(/\\s+/)[0]);
+                  add(part.trim().split(' ')[0]);
                 });
               });
               document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m) { add(m.content); });
               document.querySelectorAll('script').forEach(function(s) { scanText(s.textContent || ''); });
               scanText(document.documentElement ? document.documentElement.innerHTML : '');
-              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join('\\n');
-              var sku = scripts.match(/["']?skuId["']?\\s*[:=]\\s*["']?(\\d+)/i);
-              var stock = scripts.match(/["']?skuStock["']?\\s*[:=]\\s*["']?(\\d+)/i);
-              var pid = location.href.match(/item\\/(\\d+)/i);
-              return JSON.stringify({images:found.slice(0,36), productId:pid?pid[1]:'', skuId:sku?sku[1]:'', stock:stock?parseInt(stock[1],10):null});
+              return JSON.stringify({images:found.slice(0,36), productId:(location.href.match(/item\/(\d+)/i)||[])[1]||''});
             })();
         """.trimIndent()
         webView.evaluateJavascript(script) { encoded ->
