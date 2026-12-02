@@ -5,6 +5,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ProgressBar
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -12,6 +15,8 @@ import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import okhttp3.Call
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +33,8 @@ class FindSimilarActivity : AppCompatActivity() {
     private lateinit var galleryView: WebView
     private lateinit var resultsView: WebView
     private lateinit var sourceView: WebView
+    private lateinit var loadingOverlay: FrameLayout
+    private var resultsDialog: BottomSheetDialog? = null
     private var productId = ""
     private var skuId = ""
     private var skuStock: Int? = null
@@ -54,7 +61,10 @@ class FindSimilarActivity : AppCompatActivity() {
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
             View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
-        val root = LinearLayout(this).apply {
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(pageColor)
+        }
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pageColor)
         }
@@ -77,7 +87,7 @@ class FindSimilarActivity : AppCompatActivity() {
             }
         }
         // The product photo replaces the title/header and extends behind the status bar.
-        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(286)))
+        content.addView(galleryView, LinearLayout.LayoutParams(-1, dp(286)))
 
         statusView = TextView(this).apply {
             text = "جارٍ تحميل صور المنتج من AliExpress…"
@@ -86,19 +96,9 @@ class FindSimilarActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(8))
         }
-        root.addView(statusView, LinearLayout.LayoutParams(-1, dp(38)))
+        content.addView(statusView, LinearLayout.LayoutParams(-1, dp(38)))
 
-        // Single edge-to-edge product image; swipe horizontally to change the source image.
-        val resultsHeading = TextView(this).apply {
-            text = "منتجات مشابهة"
-            textSize = 17f
-            setTextColor(Color.rgb(35, 38, 44))
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setPadding(dp(16), dp(10), dp(16), dp(8))
-            setBackgroundColor(Color.WHITE)
-        }
-        root.addView(resultsHeading, LinearLayout.LayoutParams(-1, dp(48)))
-
+        // Results are displayed in a modal bottom sheet after the live search completes.
         resultsView = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled = true
@@ -108,17 +108,10 @@ class FindSimilarActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                     super.onPageStarted(view, url, favicon)
-                    statusView.text = "جارٍ البحث عن منتجات مشابهة…"
-                }
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    super.onPageFinished(view, url)
-                    if (!url.isNullOrBlank() && url.contains("imagesearch")) {
-                        statusView.text = "نتائج البحث حسب الصورة المحددة"
-                    }
+                    statusView.text = "جارٍ تجهيز نافذة المنتجات المشابهة…"
                 }
             }
         }
-        root.addView(resultsView, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // A separate page renderer reads the actual product page and its image variants.
         sourceView = WebView(this).apply {
@@ -136,7 +129,26 @@ class FindSimilarActivity : AppCompatActivity() {
                 }
             }
         }
-        root.addView(sourceView, LinearLayout.LayoutParams(-1, dp(1)))
+        content.addView(sourceView, LinearLayout.LayoutParams(-1, dp(1)))
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+
+        loadingOverlay = FrameLayout(this).apply {
+            setBackgroundColor(Color.argb(55, 255, 255, 255))
+            visibility = View.VISIBLE
+            isClickable = true
+        }
+        val spinner = ProgressBar(this).apply {
+            isIndeterminate = true
+            indeterminateTintList = android.content.res.ColorStateList.valueOf(brand)
+        }
+        loadingOverlay.addView(
+            spinner,
+            FrameLayout.LayoutParams(dp(54), dp(54), Gravity.CENTER)
+        )
+        root.addView(
+            loadingOverlay,
+            FrameLayout.LayoutParams(-1, -1)
+        )
         setContentView(root)
 
         CookieManager.getInstance().setAcceptCookie(true)
@@ -146,11 +158,14 @@ class FindSimilarActivity : AppCompatActivity() {
         val productUrl = normalizeProductUrl(intent.getStringExtra(EXTRA_PRODUCT_URL).orEmpty().trim())
         if (productUrl.isBlank()) {
             statusView.text = "رابط AliExpress غير صالح"
+            setLoading(false)
             showMessagePage("أدخل رابط منتج AliExpress صالحاً ثم أعد المحاولة.")
+            showResultsBottomSheet()
             return
         }
         productId = Regex("/(?:item|i)/(\\d{8,})").find(productUrl)?.groupValues?.getOrNull(1).orEmpty()
-        showMessagePage("يتم الآن استخراج صور المنتج وخياراته…")
+        statusView.text = "جارٍ فتح صفحة المنتج واستخراج الصور…"
+        setLoading(true)
         sourceView.loadUrl(productUrl)
     }
 
@@ -273,7 +288,9 @@ class FindSimilarActivity : AppCompatActivity() {
             sourceView.postDelayed({ extractProductData(sourceView) }, 1200L)
         } else {
             statusView.text = "لم تظهر صور المنتج في الصفحة بعد عدة محاولات."
+            setLoading(false)
             showMessagePage("تعذر استخراج الصور من استجابة AliExpress. قد تكون الصفحة أعادت صفحة تحقق أو لم تُحمّل بيانات المنتج.")
+            showResultsBottomSheet()
         }
     }
 
@@ -331,6 +348,9 @@ class FindSimilarActivity : AppCompatActivity() {
         if (image.isBlank()) return
         selectedImage = image
         if (productImages.isNotEmpty()) renderGallery()
+        setLoading(true)
+        resultsDialog?.dismiss()
+        resultsDialog = null
         val osf = if ((skuStock ?: 1) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
         currentSearchCall?.cancel()
         val requestNumber = ++searchSequence
@@ -338,7 +358,9 @@ class FindSimilarActivity : AppCompatActivity() {
         statusView.text = "جارٍ البحث عن منتجات مشابهة للصورة المحددة…"
         if (cookies.isBlank()) {
             statusView.text = "تعذر بدء البحث: جلسة AliExpress غير متاحة."
+            setLoading(false)
             showMessagePage("لم يتم العثور على ملفات جلسة AliExpress اللازمة للبحث. أعد فتح صفحة المنتج ثم حاول مجدداً.")
+            showResultsBottomSheet()
             return
         }
         currentSearchCall = similarSearchClient.search(
@@ -353,11 +375,14 @@ class FindSimilarActivity : AppCompatActivity() {
                 if (requestNumber != searchSequence || isFinishing || isDestroyed) return@runOnUiThread
                 if (products.isNotEmpty()) {
                     statusView.text = "عُثر على ${products.size} منتجاً مشابهاً"
+                    setLoading(false)
                     renderProductCards(products)
                 } else {
                     val reason = error ?: "لم تُرجع خدمة AliExpress نتائج لهذه الصورة."
                     statusView.text = "تعذر جلب المنتجات المشابهة"
+                    setLoading(false)
                     showMessagePage("لم يتم الحصول على نتائج من خدمة البحث عن الصور.\n\nالتفاصيل: ${reason}")
+                    showResultsBottomSheet()
                 }
             }
         }
@@ -384,7 +409,52 @@ class FindSimilarActivity : AppCompatActivity() {
           .meta{display:flex;justify-content:space-between;gap:5px;color:#777;font-size:10px;margin-top:6px}</style>
           </head><body><div class="grid">$cards</div></body></html>"""
         resultsView.loadDataWithBaseURL("https://www.aliexpress.com/", page, "text/html", "UTF-8", null)
+        showResultsBottomSheet()
     }
+    private fun setLoading(show: Boolean) {
+        if (::loadingOverlay.isInitialized) {
+            loadingOverlay.visibility = if (show) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun showResultsBottomSheet() {
+        if (isFinishing || isDestroyed) return
+        resultsDialog?.dismiss()
+        (resultsView.parent as? ViewGroup)?.removeView(resultsView)
+
+        val sheetContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+        }
+        val heading = TextView(this).apply {
+            text = "منتجات مشابهة"
+            textSize = 18f
+            setTextColor(Color.rgb(35, 38, 44))
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(12))
+        }
+        sheetContent.addView(heading, LinearLayout.LayoutParams(-1, dp(54)))
+        sheetContent.addView(resultsView, LinearLayout.LayoutParams(-1, dp(560)))
+
+        val dialog = BottomSheetDialog(this)
+        dialog.setContentView(sheetContent)
+        dialog.setOnShowListener {
+            val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            bottomSheet?.let {
+                val behavior = BottomSheetBehavior.from(it)
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                behavior.skipCollapsed = true
+            }
+        }
+        dialog.setOnDismissListener {
+            (resultsView.parent as? ViewGroup)?.removeView(resultsView)
+            if (resultsDialog === dialog) resultsDialog = null
+        }
+        resultsDialog = dialog
+        dialog.show()
+    }
+
     private fun showMessagePage(message: String) {
         val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
           <style>body{font-family:Arial;background:#f7f8fa;color:#555;display:flex;align-items:center;
@@ -434,6 +504,8 @@ class FindSimilarActivity : AppCompatActivity() {
     override fun onDestroy() {
         currentSearchCall?.cancel()
         currentSearchCall = null
+        resultsDialog?.dismiss()
+        resultsDialog = null
         listOf(sourceView, galleryView, resultsView).forEach {
             it.stopLoading()
             it.loadUrl("about:blank")
