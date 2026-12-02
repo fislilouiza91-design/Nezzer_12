@@ -319,13 +319,15 @@ class NezzerActivity : AppCompatActivity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(visibleWebView, true)
         visibleWebView.addJavascriptInterface(WebAppInterface(), "AndroidInterface")
 
+        // The primary URL button opens the standalone image-similarity screen.
+        // Keep the legacy browser/search pipeline available elsewhere, but do not
+        // route this action to its old BottomSheetDialog results window.
         startButton.setOnClickListener {
-            if (!isAutoRetryAfterCaptcha) {
-                captchaResolvedCount = 0
-            }
             val productUrl = urlInput.text.toString().trim()
             if (isAliExpressUrl(productUrl)) {
-                startSearchProcess(productUrl)
+                val intent = Intent(this, FindSimilarActivity::class.java)
+                intent.putExtra(FindSimilarActivity.EXTRA_PRODUCT_URL, productUrl)
+                startActivity(intent)
             } else {
                 Toast.makeText(this, getString(R.string.nezzer_error_invalid_link), Toast.LENGTH_SHORT).show()
             }
