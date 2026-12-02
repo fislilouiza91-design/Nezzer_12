@@ -38,6 +38,7 @@ class FindSimilarActivity : AppCompatActivity() {
     private var productId = ""
     private var skuId = ""
     private var skuStock: Int? = null
+    private var pageId = "fzbibbqcaqusrdsw19535be6a08245a2f104889c2f"
     private var productImages: List<String> = emptyList()
     private var selectedImage = ""
     private var extractionAttempts = 0
@@ -245,7 +246,8 @@ class FindSimilarActivity : AppCompatActivity() {
                 images: found.slice(0,36),
                 productId: (location.href.match(/item\/(\d+)/i)||[])[1]||'',
                 skuId: sku ? sku[1] : '',
-                stock: stock ? parseInt(stock[1],10) : null
+                stock: stock ? parseInt(stock[1],10) : null,
+                pageId: (document.querySelector("a[st_page_id]") && document.querySelector("a[st_page_id]").getAttribute("st_page_id")) || "fzbibbqcaqusrdsw19535be6a08245a2f104889c2f"
               });
             })();
         """.trimIndent()
@@ -273,6 +275,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 data.optString("productId").takeIf { it.isNotBlank() }?.let { productId = it }
                 skuId = data.optString("skuId")
                 skuStock = if (data.isNull("stock")) null else data.optInt("stock")
+                pageId = data.optString("pageId").ifBlank { pageId }
                 renderGallery()
                 statusView.text = "تم العثور على ${productImages.size} صورة في معرض المنتج. اختر صورة للبحث."
                 selectImage(productImages.first())
@@ -351,7 +354,7 @@ class FindSimilarActivity : AppCompatActivity() {
         setLoading(true)
         resultsDialog?.dismiss()
         resultsDialog = null
-        val osf = if ((skuStock ?: 1) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
+        val osf = "detail_bigimg"
         currentSearchCall?.cancel()
         val requestNumber = ++searchSequence
         val cookies = CookieManager.getInstance().getCookie(productPageUrl).orEmpty()
@@ -369,7 +372,8 @@ class FindSimilarActivity : AppCompatActivity() {
             imageUrl = image,
             osf = osf,
             productId = productId,
-            skuId = skuId
+            skuId = skuId,
+            pageId = pageId
         ) { products, error ->
             runOnUiThread {
                 if (requestNumber != searchSequence || isFinishing || isDestroyed) return@runOnUiThread
