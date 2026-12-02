@@ -159,39 +159,79 @@ class FindSimilarActivity : AppCompatActivity() {
         extractionAttempts++
         val script = """
             (function() {
-              var found = [];
-              function add(value) {
-                if (!value) return;
-                value = String(value).trim().replace(/&amp;/g, '&');
-                if (value.indexOf('\\/') >= 0) value = value.split('\\/').join('/');
-                if (value.indexOf('//') === 0) value = location.protocol + value;
-                if (value.indexOf('http') !== 0) return;
-                value = value.replace(/[),;]+$/, '');
-                if (!/(alicdn[.]com|aliexpress-media[.]com)/i.test(value)) return;
-                if (found.indexOf(value) < 0) found.push(value);
+              var selectors = [
+                '[class*="swiper"]','[class*="slider"]','[class*="carousel"]',
+                '[class*="gallery"]','[class*="image-view"]','[class*="imageView"]',
+                '[class*="main-image"]','[data-spm*="gallery"]'
+              ];
+              var candidates = [];
+              function isExcluded(el) {
+                var node = el;
+                for (var depth = 0; node && depth < 7; depth++, node = node.parentElement) {
+                  var marker = ((node.className && node.className.toString()) || '') + ' ' +
+                    (node.getAttribute && (node.getAttribute('data-spm') || '') || '');
+                  if (/video|play-btn|thumbnail|thumb-list|preview-list/i.test(marker)) return true;
+                  if (node.tagName === 'VIDEO' || node.tagName === 'SOURCE' || node.tagName === 'IFRAME') return true;
+                }
+                return false;
               }
-              function scanText(text) {
-                if (!text) return;
-                text.split(/["' <>]/).forEach(add);
+              function imageUrl(img) {
+                var values = [
+                  img.currentSrc, img.getAttribute('src'), img.getAttribute('data-src'),
+                  img.getAttribute('data-lazy-src'), img.getAttribute('data-zoom-image'),
+                  img.getAttribute('data-original')
+                ];
+                for (var i = 0; i < values.length; i++) {
+                  var value = (values[i] || '').trim().replace(/&amp;/g, '&');
+                  if (value.indexOf('//') === 0) value = location.protocol + value;
+                  if (/^https?:\/\//i.test(value) && /(alicdn[.]com|aliexpress-media[.]com)/i.test(value)) {
+                    return value;
+                  }
+                }
+                return '';
               }
-              document.querySelectorAll('img').forEach(function(img) {
-                add(img.getAttribute('data-zoom-image'));
-                add(img.getAttribute('data-src'));
-                add(img.getAttribute('data-lazy-src'));
-                add(img.getAttribute('data-original'));
-                add(img.getAttribute('data-image'));
-                add(img.currentSrc || img.src);
-                (img.getAttribute('srcset') || '').split(',').forEach(function(part) {
-                  add(part.trim().split(' ')[0]);
-                });
+              selectors.forEach(function(selector) {
+                try {
+                  document.querySelectorAll(selector).forEach(function(container) {
+                    var marker = ((container.className && container.className.toString()) || '');
+                    if (/thumb|thumbnail|video/i.test(marker)) return;
+                    var imgs = Array.prototype.slice.call(container.querySelectorAll('img')).filter(function(img) {
+                      if (isExcluded(img)) return false;
+                      var rect = img.getBoundingClientRect();
+                      var style = window.getComputedStyle(img);
+                      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+                      if (rect.width < Math.min(120, window.innerWidth * 0.35) ||
+                          rect.height < 80) return false;
+                      return !!imageUrl(img);
+                    });
+                    var unique = [];
+                    imgs.forEach(function(img) {
+                      var url = imageUrl(img);
+                      if (url && unique.indexOf(url) < 0) unique.push(url);
+                    });
+                    if (unique.length) {
+                      var rect = container.getBoundingClientRect();
+                      var score = Math.min(unique.length, 12) * 100 +
+                        Math.min(rect.width, window.innerWidth) +
+                        (rect.top < window.innerHeight ? 50 : 0);
+                      candidates.push({images: unique, score: score, area: rect.width * rect.height});
+                    }
+                  });
+                } catch (_) {}
               });
-              document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m) { add(m.content); });
-              document.querySelectorAll('script').forEach(function(s) { scanText(s.textContent || ''); });
-              scanText(document.documentElement ? document.documentElement.innerHTML : '');
+              candidates.sort(function(a, b) {
+                return b.score - a.score || b.area - a.area;
+              });
+              var found = candidates.length ? candidates[0].images : [];
               var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join(' ');
               var sku = new RegExp('skuId.{0,30}([0-9]{6,})', 'i').exec(scripts);
               var stock = new RegExp('skuStock.{0,20}([0-9]{1,})', 'i').exec(scripts);
-              return JSON.stringify({images:found.slice(0,36), productId:(location.href.match(/item\/(\d+)/i)||[])[1]||'', skuId:sku?sku[1]:'', stock:stock?parseInt(stock[1],10):null});
+              return JSON.stringify({
+                images: found.slice(0,36),
+                productId: (location.href.match(/item\/(\d+)/i)||[])[1]||'',
+                skuId: sku ? sku[1] : '',
+                stock: stock ? parseInt(stock[1],10) : null
+              });
             })();
         """.trimIndent()
         webView.evaluateJavascript(script) { encoded ->
@@ -219,7 +259,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 skuId = data.optString("skuId")
                 skuStock = if (data.isNull("stock")) null else data.optInt("stock")
                 renderGallery()
-                statusView.text = "تم العثور على ${productImages.size} صورة. اختر صورة للبحث."
+                statusView.text = "تم العثور على ${productImages.size} صورة في معرض المنتج. اختر صورة للبحث."
                 selectImage(productImages.first())
             } catch (_: Exception) {
                 retryProductExtraction()
