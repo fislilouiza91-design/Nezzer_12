@@ -311,7 +311,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 } else {
                     val reason = error ?: "لم تُرجع خدمة AliExpress نتائج لهذه الصورة."
                     statusView.text = "تعذر جلب المنتجات المشابهة"
-                    showMessagePage("لم يتم الحصول على نتائج من خدمة البحث عن الصور.\\n\\nالتفاصيل: ${reason}\\n\\nلم نعد نفتح رابط صفحة قديم يعرض Page not found.")
+                    showMessagePage("لم يتم الحصول على نتائج من خدمة البحث عن الصور.\n\nالتفاصيل: ${reason}")
                 }
             }
         }
