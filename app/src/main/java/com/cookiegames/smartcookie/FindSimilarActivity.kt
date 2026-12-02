@@ -187,7 +187,10 @@ class FindSimilarActivity : AppCompatActivity() {
               document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m) { add(m.content); });
               document.querySelectorAll('script').forEach(function(s) { scanText(s.textContent || ''); });
               scanText(document.documentElement ? document.documentElement.innerHTML : '');
-              return JSON.stringify({images:found.slice(0,36), productId:(location.href.match(/item\/(\d+)/i)||[])[1]||''});
+              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join(' ');
+              var sku = new RegExp('skuId.{0,30}([0-9]{6,})', 'i').exec(scripts);
+              var stock = new RegExp('skuStock.{0,20}([0-9]{1,})', 'i').exec(scripts);
+              return JSON.stringify({images:found.slice(0,36), productId:(location.href.match(/item\/(\d+)/i)||[])[1]||'', skuId:sku?sku[1]:'', stock:stock?parseInt(stock[1],10):null});
             })();
         """.trimIndent()
         webView.evaluateJavascript(script) { encoded ->
@@ -256,7 +259,7 @@ class FindSimilarActivity : AppCompatActivity() {
         if (image.isBlank()) return
         selectedImage = image
         if (productImages.isNotEmpty()) renderGallery()
-        val osf = if ((skuStock ?: 0) < 1) "app_pdp_sold_out" else "app_pdp_buy_limit"
+        val osf = skuStock?.let { if (it < 1) "app_pdp_sold_out" else "app_pdp_buy_limit" } ?: "app_pdp_buy_limit"
         val route = Uri.parse("https://m.aliexpress.com/imagesearch/similarpop.html")
             .buildUpon()
             .appendQueryParameter("isSimilarPage", "true")
