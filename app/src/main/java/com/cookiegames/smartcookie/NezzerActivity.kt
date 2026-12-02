@@ -331,6 +331,17 @@ class NezzerActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<MaterialButton>(R.id.findSimilarButton).setOnClickListener {
+            val productUrl = urlInput.text.toString().trim()
+            if (isAliExpressUrl(productUrl)) {
+                val intent = Intent(this, FindSimilarActivity::class.java)
+                intent.putExtra(FindSimilarActivity.EXTRA_PRODUCT_URL, productUrl)
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, getString(R.string.nezzer_error_invalid_link), Toast.LENGTH_SHORT).show()
+            }
+        }
+
         findViewById<MaterialButton>(R.id.openImageSearchButton).setOnClickListener {
             showImageSearchInterface()
         }
