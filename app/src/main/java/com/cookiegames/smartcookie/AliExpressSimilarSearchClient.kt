@@ -94,6 +94,8 @@ class AliExpressSimilarSearchClient {
             put("subScenario", "skuOutOfStock")
             put("os_version", Build.VERSION.RELEASE ?: "")
             put("app_client_v", APP_VERSION)
+            put("appVersion", "80005998")
+            put("ttid", "play@com.alibaba.aliexpresshd_Android_8.180.1")
             put("x-appKey", APP_KEY)
             if (productId.isNotBlank()) put("productId", productId)
             if (skuId.isNotBlank()) put("skuId", skuId)
