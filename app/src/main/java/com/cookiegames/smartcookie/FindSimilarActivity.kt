@@ -83,8 +83,8 @@ class FindSimilarActivity : AppCompatActivity() {
                 }
             }
         }
-        // Product preview: large selected image plus a horizontally scrollable image strip.
-        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(292)))
+        // Single edge-to-edge product image; swipe horizontally to change the source image.
+        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(220)))
 
         val resultsHeading = TextView(this).apply {
             text = "منتجات مشابهة"
@@ -254,29 +254,51 @@ class FindSimilarActivity : AppCompatActivity() {
     }
 
     private fun renderGallery() {
-        val thumbnails = productImages.mapIndexed { index, image ->
-            val border = if (image == selectedImage) "#e62d34" else "#e6e8ed"
-            """<a href="nezzer://select?image=${Uri.encode(image)}" class="tile" style="border-color:$border">
-              <img src="${html(image)}"><span>${if (index == 0) "الرئيسية" else "${index + 1}"}</span></a>"""
-        }.joinToString("")
+        if (productImages.isEmpty() || selectedImage.isBlank()) return
+        val imageIndex = productImages.indexOf(selectedImage).coerceAtLeast(0)
+        val imageArray = JSONArray().apply {
+            productImages.forEach { put(it) }
+        }
         val page = """
-          <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+          <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
           <style>
           *{box-sizing:border-box}
-          body{margin:0;background:#fff;font-family:Arial,sans-serif;color:#24262b}
-          .preview{height:208px;display:flex;align-items:center;justify-content:center;padding:8px 14px;background:#fff}
-          .preview img{width:100%;height:100%;object-fit:contain}
-          .rail{height:76px;display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:5px 12px 9px;
-            scrollbar-width:none;background:#fff}
-          .rail::-webkit-scrollbar{display:none}
-          .tile{flex:0 0 62px;height:62px;background:#fff;border:2px solid #e6e8ed;border-radius:9px;
-            padding:3px;text-decoration:none;color:#555;display:flex;flex-direction:column;align-items:center}
-          .tile img{width:100%;height:43px;object-fit:contain;border-radius:5px}
-          .tile span{font-size:9px;margin-top:2px;line-height:11px}
+          html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff;touch-action:pan-y}
+          .preview{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+          .preview img{display:block;width:100%;height:100%;object-fit:contain;border:0;outline:0}
           </style></head><body>
-          <div class="preview"><img src="${html(selectedImage)}"></div>
-          <div class="rail">$thumbnails</div>
-          </body></html>
+          <div class="preview" id="preview"><img id="productImage" src="${html(selectedImage)}" draggable="false"></div>
+          <script>
+            (function(){
+              var images=${imageArray};
+              var index=$imageIndex;
+              var startX=0,startY=0;
+              var area=document.getElementById('preview');
+              area.addEventListener('touchstart',function(e){
+                if(!e.touches||!e.touches.length)return;
+                startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+              },{passive:true});
+              area.addEventListener('touchend',function(e){
+                if(!e.changedTouches||!e.changedTouches.length)return;
+                var dx=e.changedTouches[0].clientX-startX;
+                var dy=e.changedTouches[0].clientY-startY;
+                if(Math.abs(dx)<35||Math.abs(dx)<Math.abs(dy))return;
+                var next=dx<0?index+1:index-1;
+                if(next<0||next>=images.length)return;
+                window.location.href='nezzer://select?image='+encodeURIComponent(images[next]);
+              },{passive:true});
+              var mouseX=null;
+              area.addEventListener('mousedown',function(e){mouseX=e.clientX;});
+              area.addEventListener('mouseup',function(e){
+                if(mouseX===null)return;
+                var dx=e.clientX-mouseX;mouseX=null;
+                if(Math.abs(dx)<45)return;
+                var next=dx<0?index+1:index-1;
+                if(next>=0&&next<images.length)
+                  window.location.href='nezzer://select?image='+encodeURIComponent(images[next]);
+              });
+            })();
+          </script></body></html>
         """.trimIndent()
         galleryView.loadDataWithBaseURL("https://www.aliexpress.com/", page, "text/html", "UTF-8", null)
     }
