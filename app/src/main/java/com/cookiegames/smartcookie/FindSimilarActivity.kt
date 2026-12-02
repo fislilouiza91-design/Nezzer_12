@@ -83,7 +83,18 @@ class FindSimilarActivity : AppCompatActivity() {
                 }
             }
         }
-        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(154)))
+        // Product preview: large selected image plus a horizontally scrollable image strip.
+        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(292)))
+
+        val resultsHeading = TextView(this).apply {
+            text = "منتجات مشابهة"
+            textSize = 17f
+            setTextColor(Color.rgb(35, 38, 44))
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(dp(16), dp(10), dp(16), dp(8))
+            setBackgroundColor(Color.WHITE)
+        }
+        root.addView(resultsHeading, LinearLayout.LayoutParams(-1, dp(48)))
 
         resultsView = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
@@ -243,20 +254,29 @@ class FindSimilarActivity : AppCompatActivity() {
     }
 
     private fun renderGallery() {
-        val cards = productImages.mapIndexed { index, image ->
+        val thumbnails = productImages.mapIndexed { index, image ->
             val border = if (image == selectedImage) "#e62d34" else "#e6e8ed"
             """<a href="nezzer://select?image=${Uri.encode(image)}" class="tile" style="border-color:$border">
-              <img src="${html(image)}"><span>${if (index == 0) "الصورة الرئيسية" else "صورة ${index + 1}"}</span></a>"""
+              <img src="${html(image)}"><span>${if (index == 0) "الرئيسية" else "${index + 1}"}</span></a>"""
         }.joinToString("")
         val page = """
           <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-          <style>*{box-sizing:border-box}body{margin:0;background:#f7f8fa;font-family:Arial}
-          .rail{display:flex;gap:10px;overflow-x:auto;padding:9px 12px}
-          .tile{flex:0 0 104px;height:132px;background:white;border:1px solid #e6e8ed;border-radius:12px;
-          padding:7px;text-decoration:none;color:#555;display:flex;flex-direction:column;align-items:center}
-          .tile img{width:88px;height:92px;object-fit:contain;border-radius:8px}
-          .tile span{font-size:10px;margin-top:5px;white-space:nowrap}</style></head>
-          <body><div class="rail">$cards</div></body></html>
+          <style>
+          *{box-sizing:border-box}
+          body{margin:0;background:#fff;font-family:Arial,sans-serif;color:#24262b}
+          .preview{height:208px;display:flex;align-items:center;justify-content:center;padding:8px 14px;background:#fff}
+          .preview img{width:100%;height:100%;object-fit:contain}
+          .rail{height:76px;display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:5px 12px 9px;
+            scrollbar-width:none;background:#fff}
+          .rail::-webkit-scrollbar{display:none}
+          .tile{flex:0 0 62px;height:62px;background:#fff;border:2px solid #e6e8ed;border-radius:9px;
+            padding:3px;text-decoration:none;color:#555;display:flex;flex-direction:column;align-items:center}
+          .tile img{width:100%;height:43px;object-fit:contain;border-radius:5px}
+          .tile span{font-size:9px;margin-top:2px;line-height:11px}
+          </style></head><body>
+          <div class="preview"><img src="${html(selectedImage)}"></div>
+          <div class="rail">$thumbnails</div>
+          </body></html>
         """.trimIndent()
         galleryView.loadDataWithBaseURL("https://www.aliexpress.com/", page, "text/html", "UTF-8", null)
     }
