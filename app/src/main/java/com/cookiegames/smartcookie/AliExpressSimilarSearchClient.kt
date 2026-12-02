@@ -25,9 +25,9 @@ data class SimilarProductCard(
 )
 
 /**
- * Dedicated ImageSearch V3 client. It sends the same image-search parameters
- * used by AliExpress' SearchProductSimilarFragment, independently of Nezzer's
- * legacy product-recommendation flow.
+ * Dedicated ImageSearch V3 client. It sends the image-search parameters used
+ * by AliExpress' similar-image flow, independently of Nezzer's legacy product
+ * recommendation flow.
  */
 class AliExpressSimilarSearchClient {
 
@@ -142,13 +142,16 @@ class AliExpressSimilarSearchClient {
                         return
                     }
                     try {
-                        val root = JSONObject(body)
+                        val root = AliExpressMtopResponseParser.unwrap(body)
                         val products = parseProducts(root)
                         if (products.isNotEmpty()) {
                             callback(products, null)
                         } else {
                             val ret = root.optJSONArray("ret")?.optString(0).orEmpty()
-                            callback(emptyList(), ret.ifBlank { "لم يُرجع AliExpress منتجات لهذه الصورة." })
+                            callback(
+                                emptyList(),
+                                ret.ifBlank { "وصل رد AliExpress لكن لم يمكن استخراج بطاقات منتجات منه." }
+                            )
                         }
                     } catch (e: Exception) {
                         callback(emptyList(), "تعذر تحليل استجابة AliExpress: ${e.message.orEmpty()}")
@@ -160,7 +163,7 @@ class AliExpressSimilarSearchClient {
     }
 
     private fun parseProducts(root: JSONObject): List<SimilarProductCard> {
-        val data = root.optJSONObject("data") ?: return emptyList()
+        val data = root.optJSONObject("data") ?: root
         val mods = data.optJSONObject("mods") ?: return emptyList()
         val itemList = mods.optJSONObject("itemList") ?: return emptyList()
         val content = itemList.optJSONArray("content") ?: return emptyList()
@@ -190,7 +193,8 @@ class AliExpressSimilarSearchClient {
     }
 
     private fun nestedValue(root: JSONObject, parent: String, child: String, alternate: String): String {
-        val nested = root.optJSONObject(parent) ?: return root.optString(parent).takeIf { it.startsWith("http") }.orEmpty()
+        val nested = root.optJSONObject(parent)
+            ?: return root.optString(parent).takeIf { it.startsWith("http") }.orEmpty()
         return nested.optString(child).ifBlank { nested.optString(alternate) }
     }
 
