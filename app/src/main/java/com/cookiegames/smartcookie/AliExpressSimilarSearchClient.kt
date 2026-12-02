@@ -115,7 +115,7 @@ class AliExpressSimilarSearchClient {
         }
         val apiUrl = "https://$apiHost$API_PATH" +
             "?jsv=2.5.1&appKey=$APP_KEY&t=$timestamp&sign=$sign" +
-            "&api=mtop.relationrecommend.AliExpressRecommend.recommend" +
+            "&api=mtop.relationrecommend.aliexpressrecommend.recommend" +
             "&v=1.0&timeout=20000&type=originaljson&dataType=json"
 
         val request = Request.Builder()
