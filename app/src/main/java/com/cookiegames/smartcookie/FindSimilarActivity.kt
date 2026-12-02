@@ -1,163 +1,291 @@
 package com.cookiegames.smartcookie
 
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.HorizontalScrollView
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
+import org.json.JSONObject
+import org.json.JSONTokener
 
-/** Standalone presentation screen; live AliExpress results will be connected next. */
+/** Standalone AliExpress image-similarity screen. */
 class FindSimilarActivity : AppCompatActivity() {
-    companion object { const val EXTRA_PRODUCT_URL = "com.cookiegames.smartcookie.EXTRA_PRODUCT_URL" }
+    companion object {
+        const val EXTRA_PRODUCT_URL = "com.cookiegames.smartcookie.EXTRA_PRODUCT_URL"
+        private const val MAX_PRODUCT_IMAGES = 36
+    }
+
+    private lateinit var statusView: TextView
+    private lateinit var galleryView: WebView
+    private lateinit var resultsView: WebView
+    private lateinit var sourceView: WebView
+    private var productId = ""
+    private var skuId = ""
+    private var skuStock: Int? = null
+    private var productImages: List<String> = emptyList()
+    private var selectedImage = ""
+
     private val pageColor = Color.rgb(247, 248, 250)
-    private val ink = Color.rgb(28, 30, 35)
-    private val muted = Color.rgb(115, 120, 130)
-    private val brand = Color.rgb(255, 59, 48)
+    private val muted = Color.rgb(112, 118, 128)
+    private val brand = Color.rgb(230, 45, 52)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = pageColor
         window.navigationBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(pageColor)
         }
         root.addView(buildHeader())
-        val scroll = ScrollView(this).apply { fillViewport = true; isVerticalScrollBarEnabled = false }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(28))
-        }
-        content.addView(sectionTitle("صور المنتج", "اختر صورة لمقارنة المنتجات"))
-        content.addView(buildImageRail())
-        content.addView(buildProductLinkCard())
-        val resultsHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+        statusView = TextView(this).apply {
+            text = "جارٍ تحميل صور المنتج من AliExpress…"
+            textSize = 12f
+            setTextColor(muted)
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(25), 0, dp(13))
+            setPadding(dp(16), dp(8), dp(16), dp(8))
         }
-        resultsHeader.addView(TextView(this).apply {
-            text = "منتجات مشابهة"; textSize = 19f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        resultsHeader.addView(TextView(this).apply {
-            text = "حسب الصورة المحددة"; textSize = 11f; setTextColor(brand)
-            setPadding(dp(10), dp(6), dp(10), dp(6)); background = rounded(Color.rgb(255, 235, 233), dp(18))
-        })
-        content.addView(resultsHeader)
-        content.addView(buildEmptyResults())
-        scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(statusView, LinearLayout.LayoutParams(-1, dp(38)))
+
+        galleryView = WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                    if (url.isNullOrBlank()) return true
+                    val uri = Uri.parse(url)
+                    if (uri.scheme == "nezzer") {
+                        if (uri.host == "select") uri.getQueryParameter("image")?.let { selectImage(it) }
+                        return true
+                    }
+                    return true
+                }
+            }
+        }
+        root.addView(galleryView, LinearLayout.LayoutParams(-1, dp(154)))
+
+        resultsView = WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadsImagesAutomatically = true
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    super.onPageStarted(view, url, favicon)
+                    statusView.text = "جارٍ البحث عن منتجات مشابهة…"
+                }
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    if (!url.isNullOrBlank() && url.contains("imagesearch")) {
+                        statusView.text = "نتائج البحث حسب الصورة المحددة"
+                    }
+                }
+            }
+        }
+        root.addView(resultsView, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        // A separate page renderer reads the actual product page and its image variants.
+        sourceView = WebView(this).apply {
+            alpha = 0f
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadsImagesAutomatically = true
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    if (url.isNullOrBlank() || !isAliExpressHost(Uri.parse(url).host.orEmpty())) return
+                    view?.postDelayed({ extractProductData(view) }, 900L)
+                }
+            }
+        }
+        root.addView(sourceView, LinearLayout.LayoutParams(dp(1), dp(1)))
         setContentView(root)
+
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(sourceView, true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(resultsView, true)
+
+        val productUrl = normalizeProductUrl(intent.getStringExtra(EXTRA_PRODUCT_URL).orEmpty().trim())
+        if (productUrl.isBlank()) {
+            statusView.text = "رابط AliExpress غير صالح"
+            showMessagePage("أدخل رابط منتج AliExpress صالحاً ثم أعد المحاولة.")
+            return
+        }
+        productId = Regex("/(?:item/)?(\\d{8,})").find(productUrl)?.groupValues?.getOrNull(1).orEmpty()
+        showMessagePage("يتم الآن استخراج صور المنتج وخياراته…")
+        sourceView.loadUrl(productUrl)
     }
 
     private fun buildHeader(): View {
         val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(14), dp(18), dp(14))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.rgb(220, 35, 43), brand))
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(18), dp(10))
+            setBackgroundColor(brand)
         }
         header.addView(TextView(this).apply {
             text = "‹"; textSize = 34f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             setOnClickListener { finish() }
-        }, LinearLayout.LayoutParams(dp(42), dp(48)))
-        val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        titles.addView(TextView(this).apply {
-            text = "Find Similar"; textSize = 21f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
-        })
-        titles.addView(TextView(this).apply {
-            text = "اكتشف منتجات تشبه اختيارك"; textSize = 12f; setTextColor(Color.rgb(255, 230, 230))
-            setPadding(0, dp(2), 0, 0)
-        })
-        header.addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(this).apply { text = "✦"; textSize = 24f; setTextColor(Color.WHITE) })
+        }, LinearLayout.LayoutParams(dp(42), dp(46)))
+        header.addView(TextView(this).apply {
+            text = "Find Similar"; textSize = 20f; setTextColor(Color.WHITE)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(TextView(this).apply { text = "AliExpress"; textSize = 12f; setTextColor(Color.WHITE) })
         return header
     }
 
-    private fun sectionTitle(title: String, subtitle: String): View {
-        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(TextView(this).apply {
-            text = title; textSize = 19f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
-        })
-        column.addView(TextView(this).apply {
-            text = subtitle; textSize = 12f; setTextColor(muted); setPadding(0, dp(4), 0, dp(12))
-        })
-        return column
-    }
-
-    private fun buildImageRail(): View {
-        val rail = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        repeat(4) { index ->
-            val tile = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = rounded(Color.WHITE, dp(14), Color.rgb(229, 232, 237))
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+    private fun extractProductData(webView: WebView) {
+        val script = """
+            (function() {
+              var found = [];
+              function add(value) {
+                if (!value) return;
+                value = String(value).trim().split(',')[0].trim();
+                if (value.indexOf('//') === 0) value = location.protocol + value;
+                if (value.indexOf('http') !== 0) return;
+                if (!/(alicdn\\.com|aliexpress-media\\.com)/i.test(value)) return;
+                if (found.indexOf(value) < 0) found.push(value);
+              }
+              document.querySelectorAll('img').forEach(function(img) {
+                if (!img.naturalWidth || img.naturalWidth >= 70) {
+                  add(img.getAttribute('data-zoom-image'));
+                  add(img.getAttribute('data-src'));
+                  add(img.getAttribute('data-lazy-src'));
+                  add(img.currentSrc || img.src);
+                  add(img.getAttribute('srcset'));
+                }
+              });
+              document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m) { add(m.content); });
+              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join('\\n');
+              var sku = scripts.match(/["']?skuId["']?\\s*[:=]\\s*["']?(\\d+)/i);
+              var stock = scripts.match(/["']?skuStock["']?\\s*[:=]\\s*["']?(\\d+)/i);
+              var pid = location.href.match(/item\\/(\\d+)/i);
+              return JSON.stringify({images:found.slice(0,36), productId:pid?pid[1]:'', skuId:sku?sku[1]:'', stock:stock?parseInt(stock[1],10):null});
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script) { encoded ->
+            try {
+                val jsonText = JSONTokener(encoded ?: "null").nextValue() as? String ?: return@evaluateJavascript
+                val data = JSONObject(jsonText)
+                val images = data.optJSONArray("images") ?: JSONArray()
+                val urls = ArrayList<String>()
+                for (i in 0 until images.length()) {
+                    val candidate = images.optString(i)
+                    if (candidate.startsWith("https://") && candidate !in urls) urls.add(candidate)
+                }
+                if (urls.isEmpty()) {
+                    statusView.text = "لم أتمكن من استخراج صور المنتج؛ قد تكون الصفحة محمية."
+                    showMessagePage("تعذر استخراج صور المنتج من الصفحة. جرّب رابط صفحة المنتج المباشر.")
+                    return@evaluateJavascript
+                }
+                productImages = urls.take(MAX_PRODUCT_IMAGES)
+                data.optString("productId").takeIf { it.isNotBlank() }?.let { productId = it }
+                skuId = data.optString("skuId")
+                skuStock = if (data.isNull("stock")) null else data.optInt("stock")
+                renderGallery()
+                statusView.text = "تم العثور على ${productImages.size} صورة. اختر صورة للبحث."
+                selectImage(productImages.first())
+            } catch (_: Exception) {
+                statusView.text = "تعذر قراءة بيانات المنتج؛ أعد فتح الرابط وحاول مرة أخرى."
+                showMessagePage("لم نتمكن من قراءة بيانات صور المنتج.")
             }
-            tile.addView(TextView(this).apply {
-                text = if (index == 0) "＋" else "◇"; textSize = 28f; gravity = Gravity.CENTER
-                setTextColor(Color.rgb(190, 195, 203)); background = rounded(pageColor, dp(10))
-            }, LinearLayout.LayoutParams(dp(76), dp(76)))
-            tile.addView(TextView(this).apply {
-                text = if (index == 0) "الصورة الأساسية" else "صورة ${index + 1}"
-                textSize = 10f; setTextColor(muted); gravity = Gravity.CENTER; maxLines = 1
-                setPadding(0, dp(7), 0, 0)
-            })
-            val params = LinearLayout.LayoutParams(dp(100), dp(126))
-            if (index > 0) params.marginStart = dp(10)
-            row.addView(tile, params)
         }
-        rail.addView(row)
-        return rail
     }
 
-    private fun buildProductLinkCard(): View {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(Color.WHITE, dp(14), Color.rgb(232, 234, 238))
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-        }
-        card.addView(TextView(this).apply { text = "رابط المنتج"; textSize = 12f; setTextColor(muted) })
-        val url = intent.getStringExtra(EXTRA_PRODUCT_URL).orEmpty()
-        card.addView(TextView(this).apply {
-            text = url.ifBlank { "لم يتم تمرير رابط المنتج" }; textSize = 12f; setTextColor(ink)
-            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(5), 0, 0)
-        })
-        val params = LinearLayout.LayoutParams(-1, -2); params.topMargin = dp(16); card.layoutParams = params
-        return card
+    private fun renderGallery() {
+        val cards = productImages.mapIndexed { index, image ->
+            """<a href="nezzer://select?image=${Uri.encode(image)}" class="tile">
+              <img src="${html(image)}"><span>${if (index == 0) "الصورة الرئيسية" else "صورة ${index + 1}"}</span></a>"""
+        }.joinToString("")
+        val page = """
+          <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+          <style>*{box-sizing:border-box}body{margin:0;background:#f7f8fa;font-family:Arial}
+          .rail{display:flex;gap:10px;overflow-x:auto;padding:9px 12px}
+          .tile{flex:0 0 104px;height:132px;background:white;border:1px solid #e6e8ed;border-radius:12px;
+          padding:7px;text-decoration:none;color:#555;display:flex;flex-direction:column;align-items:center}
+          .tile img{width:88px;height:92px;object-fit:contain;border-radius:8px}
+          .tile span{font-size:10px;margin-top:5px;white-space:nowrap}</style></head>
+          <body><div class="rail">$cards</div></body></html>
+        """.trimIndent()
+        galleryView.loadDataWithBaseURL("https://www.aliexpress.com/", page, "text/html", "UTF-8", null)
     }
 
-    private fun buildEmptyResults(): View {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            background = rounded(Color.WHITE, dp(18), Color.rgb(232, 234, 238))
-            setPadding(dp(22), dp(30), dp(22), dp(30))
-        }
-        card.addView(TextView(this).apply {
-            text = "⌕"; textSize = 48f; setTextColor(Color.rgb(210, 215, 222)); gravity = Gravity.CENTER
-        })
-        card.addView(TextView(this).apply {
-            text = "ستظهر المنتجات المشابهة هنا"; textSize = 16f; setTextColor(ink)
-            typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(7))
-        })
-        card.addView(TextView(this).apply {
-            text = "واجهة البحث جاهزة. يجري استكمال ربط بيانات الصور والخيارات بنتائج AliExpress."
-            textSize = 12f; setTextColor(muted); gravity = Gravity.CENTER; setLineSpacing(dp(3).toFloat(), 1f)
-        })
-        val params = LinearLayout.LayoutParams(-1, -2); params.bottomMargin = dp(20); card.layoutParams = params
-        return card
+    private fun selectImage(image: String) {
+        if (image.isBlank()) return
+        selectedImage = image
+        if (productImages.isNotEmpty()) renderGallery()
+        val osf = if (skuStock == 0) "app_pdp_sold_out" else "app_pdp_buy_limit"
+        val route = Uri.parse("https://m.aliexpress.com/imagesearch/similarpop.html")
+            .buildUpon()
+            .appendQueryParameter("isSimilarPage", "true")
+            .appendQueryParameter("image", image)
+            .appendQueryParameter("osf", osf)
+            .apply {
+                if (productId.isNotBlank()) appendQueryParameter("productId", productId)
+                if (skuId.isNotBlank()) appendQueryParameter("skuId", skuId)
+                appendQueryParameter("page", "1")
+                appendQueryParameter("pageSize", "10")
+                appendQueryParameter("isNewImageSearch", "true")
+            }
+            .build().toString()
+        statusView.text = "جارٍ تحميل المنتجات المشابهة للصورة المحددة…"
+        resultsView.loadUrl(route)
     }
 
-    private fun rounded(color: Int, radius: Int, stroke: Int? = null): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(color); cornerRadius = radius.toFloat()
-            if (stroke != null) setStroke(dp(1), stroke)
-        }
+    private fun showMessagePage(message: String) {
+        val page = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+          <style>body{font-family:Arial;background:#f7f8fa;color:#555;display:flex;align-items:center;
+          justify-content:center;text-align:center;padding:24px;min-height:70vh;box-sizing:border-box}</style>
+          </head><body>${html(message)}</body></html>"""
+        resultsView.loadDataWithBaseURL("https://www.aliexpress.com/", page, "text/html", "UTF-8", null)
+    }
+
+    private fun normalizeProductUrl(raw: String): String {
+        if (raw.isBlank()) return ""
+        val candidate = if (raw.startsWith("http://", true) || raw.startsWith("https://", true)) raw
+            else if (raw.startsWith("www.", true)) "https://$raw" else raw
+        return try {
+            val uri = Uri.parse(candidate)
+            if (isAliExpressHost(uri.host.orEmpty())) candidate else ""
+        } catch (_: Exception) { "" }
+    }
+
+    private fun isAliExpressHost(host: String): Boolean {
+        val value = host.lowercase()
+        return value == "aliexpress.com" || value.endsWith(".aliexpress.com") ||
+            value == "aliexpress.us" || value.endsWith(".aliexpress.us") ||
+            value == "aliexpress.ru" || value.endsWith(".aliexpress.ru")
+    }
+
+    private fun html(value: String): String = value.replace("&", "&amp;")
+        .replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    override fun onDestroy() {
+        listOf(sourceView, galleryView, resultsView).forEach {
+            it.stopLoading()
+            it.loadUrl("about:blank")
+            it.removeAllViews()
+            it.destroy()
+        }
+        super.onDestroy()
+    }
 }
