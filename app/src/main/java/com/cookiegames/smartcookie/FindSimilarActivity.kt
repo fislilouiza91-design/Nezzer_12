@@ -32,6 +32,8 @@ class FindSimilarActivity : AppCompatActivity() {
     private var skuStock: Int? = null
     private var productImages: List<String> = emptyList()
     private var selectedImage = ""
+    private var extractionAttempts = 0
+    private var extractionFinished = false
 
     private val pageColor = Color.rgb(247, 248, 250)
     private val muted = Color.rgb(112, 118, 128)
@@ -152,37 +154,55 @@ class FindSimilarActivity : AppCompatActivity() {
     }
 
     private fun extractProductData(webView: WebView) {
+        if (extractionFinished || isFinishing || isDestroyed) return
+        extractionAttempts++
         val script = """
             (function() {
               var found = [];
               function add(value) {
                 if (!value) return;
-                value = String(value).trim().split(',')[0].trim();
+                value = String(value).trim().replace(/\\u002F/gi, '/').replace(/\\\\\//g, '/').replace(/&amp;/gi, '&');
                 if (value.indexOf('//') === 0) value = location.protocol + value;
                 if (value.indexOf('http') !== 0) return;
-                if (!/(alicdn\.com|aliexpress-media\.com)/i.test(value)) return;
+                value = value.replace(/[),;]+$/, '');
+                if (!/(alicdn\\.com|aliexpress-media\\.com)/i.test(value)) return;
                 if (found.indexOf(value) < 0) found.push(value);
               }
+              function scanText(text) {
+                if (!text) return;
+                var re = /(?:https?:)?\\/{2}[^"'\\s<>\\\\]*(?:alicdn\\.com|aliexpress-media\\.com)[^"'\\s<>\\\\]*/gi;
+                var match;
+                while ((match = re.exec(text)) !== null) add(match[0]);
+              }
               document.querySelectorAll('img').forEach(function(img) {
-                if (!img.naturalWidth || img.naturalWidth >= 70) {
-                  add(img.getAttribute('data-zoom-image'));
-                  add(img.getAttribute('data-src'));
-                  add(img.getAttribute('data-lazy-src'));
-                  add(img.currentSrc || img.src);
-                  add(img.getAttribute('srcset'));
-                }
+                add(img.getAttribute('data-zoom-image'));
+                add(img.getAttribute('data-src'));
+                add(img.getAttribute('data-lazy-src'));
+                add(img.getAttribute('data-original'));
+                add(img.getAttribute('data-image'));
+                add(img.currentSrc || img.src);
+                (img.getAttribute('srcset') || '').split(',').forEach(function(part) {
+                  add(part.trim().split(/\\s+/)[0]);
+                });
               });
               document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m) { add(m.content); });
-              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join('\n');
-              var sku = scripts.match(/["']?skuId["']?\s*[:=]\s*["']?(\d+)/i);
-              var stock = scripts.match(/["']?skuStock["']?\s*[:=]\s*["']?(\d+)/i);
-              var pid = location.href.match(/item\/(\d+)/i);
+              document.querySelectorAll('script').forEach(function(s) { scanText(s.textContent || ''); });
+              scanText(document.documentElement ? document.documentElement.innerHTML : '');
+              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join('\\n');
+              var sku = scripts.match(/["']?skuId["']?\\s*[:=]\\s*["']?(\\d+)/i);
+              var stock = scripts.match(/["']?skuStock["']?\\s*[:=]\\s*["']?(\\d+)/i);
+              var pid = location.href.match(/item\\/(\\d+)/i);
               return JSON.stringify({images:found.slice(0,36), productId:pid?pid[1]:'', skuId:sku?sku[1]:'', stock:stock?parseInt(stock[1],10):null});
             })();
         """.trimIndent()
         webView.evaluateJavascript(script) { encoded ->
+            if (isFinishing || isDestroyed || extractionFinished) return@evaluateJavascript
             try {
-                val jsonText = JSONTokener(encoded ?: "null").nextValue() as? String ?: return@evaluateJavascript
+                val jsonText = JSONTokener(encoded ?: "null").nextValue() as? String
+                if (jsonText == null) {
+                    retryProductExtraction()
+                    return@evaluateJavascript
+                }
                 val data = JSONObject(jsonText)
                 val images = data.optJSONArray("images") ?: JSONArray()
                 val urls = ArrayList<String>()
@@ -191,21 +211,30 @@ class FindSimilarActivity : AppCompatActivity() {
                     if (candidate.startsWith("https://") && candidate !in urls) urls.add(candidate)
                 }
                 if (urls.isEmpty()) {
-                    statusView.text = "لم أتمكن من استخراج صور المنتج؛ قد تكون الصفحة محمية."
-                    showMessagePage("تعذر استخراج صور المنتج من الصفحة. جرّب رابط صفحة المنتج المباشر.")
+                    retryProductExtraction()
                     return@evaluateJavascript
                 }
+                extractionFinished = true
                 productImages = urls.take(MAX_PRODUCT_IMAGES)
                 data.optString("productId").takeIf { it.isNotBlank() }?.let { productId = it }
                 skuId = data.optString("skuId")
                 skuStock = if (data.isNull("stock")) null else data.optInt("stock")
                 renderGallery()
-                statusView.text = "تم العثور على ${productImages.size} صورة. اختر صورة للبحث."
+                statusView.text = "تم العثور على \${productImages.size} صورة. اختر صورة للبحث."
                 selectImage(productImages.first())
             } catch (_: Exception) {
-                statusView.text = "تعذر قراءة بيانات المنتج؛ أعد فتح الرابط وحاول مرة أخرى."
-                showMessagePage("لم نتمكن من قراءة بيانات صور المنتج.")
+                retryProductExtraction()
             }
+        }
+    }
+
+    private fun retryProductExtraction() {
+        if (extractionAttempts < 5 && !isFinishing && !isDestroyed) {
+            statusView.text = "جارٍ تحميل بيانات المنتج وصوره… (\${extractionAttempts}/5)"
+            sourceView.postDelayed({ extractProductData(sourceView) }, 1200L)
+        } else {
+            statusView.text = "لم تظهر صور المنتج في الصفحة بعد عدة محاولات."
+            showMessagePage("تعذر استخراج الصور من استجابة AliExpress. قد تكون الصفحة أعادت صفحة تحقق أو لم تُحمّل بيانات المنتج.")
         }
     }
 
