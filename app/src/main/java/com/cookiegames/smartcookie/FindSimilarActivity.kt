@@ -110,7 +110,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     if (url.isNullOrBlank() || !isAliExpressHost(Uri.parse(url).host.orEmpty())) return
-                    view?.postDelayed({ extractProductData(view) }, 900L)
+                    view?.let { page -> page.postDelayed({ extractProductData(page) }, 900L) }
                 }
             }
         }
@@ -160,7 +160,7 @@ class FindSimilarActivity : AppCompatActivity() {
                 value = String(value).trim().split(',')[0].trim();
                 if (value.indexOf('//') === 0) value = location.protocol + value;
                 if (value.indexOf('http') !== 0) return;
-                if (!/(alicdn\\.com|aliexpress-media\\.com)/i.test(value)) return;
+                if (!/(alicdn\.com|aliexpress-media\.com)/i.test(value)) return;
                 if (found.indexOf(value) < 0) found.push(value);
               }
               document.querySelectorAll('img').forEach(function(img) {
@@ -173,10 +173,10 @@ class FindSimilarActivity : AppCompatActivity() {
                 }
               });
               document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m) { add(m.content); });
-              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join('\\n');
-              var sku = scripts.match(/["']?skuId["']?\\s*[:=]\\s*["']?(\\d+)/i);
-              var stock = scripts.match(/["']?skuStock["']?\\s*[:=]\\s*["']?(\\d+)/i);
-              var pid = location.href.match(/item\\/(\\d+)/i);
+              var scripts = Array.prototype.map.call(document.scripts, function(s) { return s.textContent || ''; }).join('\n');
+              var sku = scripts.match(/["']?skuId["']?\s*[:=]\s*["']?(\d+)/i);
+              var stock = scripts.match(/["']?skuStock["']?\s*[:=]\s*["']?(\d+)/i);
+              var pid = location.href.match(/item\/(\d+)/i);
               return JSON.stringify({images:found.slice(0,36), productId:pid?pid[1]:'', skuId:sku?sku[1]:'', stock:stock?parseInt(stock[1],10):null});
             })();
         """.trimIndent()
